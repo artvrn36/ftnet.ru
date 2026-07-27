@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Запросить демо FTNET — телематическая платформа для автопарка</title>
+<meta name="description" content="Запросите демонстрацию платформы FTNET и расчёт под ваш автопарк: мониторинг, цифровизация и контроль вождения.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Golos+Text:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="../index.html"><span class="mark"><span>FT</span></span> FTNET</a>
+    <ul class="nav-links">
+      <li><a href="../partners/index.html">Партнёрам</a></li>
+      <li><a href="../fleet/index.html" aria-current="page">Транспортным компаниям</a></li>
+      <li><span class="sep"></span></li>
+      <li><a href="../about.html">О компании</a></li>
+      <li><a href="../contacts.html">Контакты</a></li>
+    </ul>
+    <div class="nav-cta">
+      <span class="nav-phone" data-placeholder>8 800 707-48-73</span>
+      <button class="nav-toggle" aria-label="Меню">Меню</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <div class="wrap" data-stagger>
+      <div class="crumbs"><a href="../index.html">FTNET</a> / <a href="index.html">Автопаркам</a> / Демо</div>
+      <span class="tag"><span class="num">→</span> / Запросить демо</span>
+      <h1 style="margin-top:22px">Покажем платформу<br>на вашем парке</h1>
+      <p class="lead sub">Оставьте контакты и параметры парка — проведём демо нужных модулей и посчитаем стоимость под вас.</p>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap reveal" style="display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start">
+      <form class="form" onsubmit="return false" aria-label="Запрос демо">
+        <div><label for="name">Имя</label><input id="name" name="name" type="text" placeholder="Как к вам обращаться"></div>
+        <div><label for="company">Компания</label><input id="company" name="company" type="text" placeholder="Название компании"></div>
+        <div><label for="phone">Телефон</label><input id="phone" name="phone" type="tel" placeholder="+7 ___ ___-__-__"></div>
+        <div><label for="fleet">Размер парка</label>
+          <select id="fleet" name="fleet">
+            <option value="1-10">До 10 машин</option>
+            <option value="10-50">10–50 машин</option>
+            <option value="50-200">50–200 машин</option>
+            <option value="200+">Более 200 машин</option>
+          </select>
+        </div>
+        <div><label for="modules">Что интересует</label>
+          <select id="modules" name="modules">
+            <option value="all">Вся платформа</option>
+            <option value="monitoring">Мониторинг</option>
+            <option value="digital">Цифровизация парка</option>
+            <option value="eco">Контроль вождения</option>
+          </select>
+        </div>
+        <button class="btn big" type="submit">Запросить демо <span class="arrow">→</span></button>
+        <p class="note">Прототип: форма не подключена к обработке. На боевом сайте — интеграция с CRM/почтой.</p>
+      </form>
+      <aside>
+        <div class="doubt" style="padding:32px">
+          <span class="card-num">Что покажем</span>
+          <h3 style="margin-top:12px">На демо</h3>
+          <ul style="list-style:none;display:grid;gap:14px;margin-top:14px;color:var(--ink)">
+            <li>— Платформу на примере ваших задач</li>
+            <li>— Нужные модули и отчёты</li>
+            <li>— Расчёт стоимости под ваш парк</li>
+          </ul>
+          <div style="margin-top:22px"><a class="btn ghost" href="pricing.html">Сначала тарифы</a></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="../index.html" style="color:var(--paper)"><span class="mark"><span>FT</span></span> FTNET</a>
+        <p class="about">Инженерная база транспортных технологий: партнёрская сеть по тахографии и телематическая платформа для управления автопарком.</p>
+      </div>
+      <div><h4>Платформа</h4><ul>
+        <li><a href="index.html">Обзор</a></li>
+        <li><a href="monitoring.html">Мониторинг</a></li>
+        <li><a href="digital-fleet.html">Цифровизация</a></li>
+        <li><a href="eco-driving.html">Эко-вождение</a></li>
+      </ul></div>
+      <div><h4>Автопаркам</h4><ul>
+        <li><a href="pricing.html">Тарифы</a></li>
+        <li><a href="cases.html">Кейсы</a></li>
+      </ul></div>
+      <div><h4>Компания</h4><ul>
+        <li><a href="../about.html">О компании</a></li>
+        <li><a href="../contacts.html">Контакты</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-meta">
+      <span data-placeholder>© 2026 FTNET · 8 800 707-48-73</span>
+      <span>Прототип · дизайн-система style.md</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

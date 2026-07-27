@@ -1,0 +1,322 @@
+/* ==========================================================================
+   FTNET — design system (landing layer), ported from style.md
+   Single source of truth for every prototype page.
+   ========================================================================== */
+
+/* ---- 1. Tokens (style.md §2, §9.1) ------------------------------------- */
+:root{
+  --paper:#F0F0F0;
+  --silver:#C1C1C1;
+  --graphite:#605E5A;
+  --red:#D21616;
+  --red-deep:#B61616;
+
+  --ink:#605E5A;
+  --line:rgba(96,94,90,.22);
+  --line-soft:rgba(96,94,90,.12);
+  --shadow:rgba(96,94,90,.30);
+  --shadow-deep:rgba(96,94,90,.55);
+
+  --display:"Oswald",sans-serif;
+  --body:"Golos Text",sans-serif;
+  --mono:"JetBrains Mono",monospace;
+
+  --maxw:1240px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---- 2. Base reset ----------------------------------------------------- */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  position:relative;
+}
+h1,h2,h3,h4{
+  font-family:var(--display);
+  font-weight:600;
+  line-height:1.02;
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+  color:var(--graphite);
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase}
+.red{color:var(--red)}
+.muted{color:var(--silver)}
+::selection{background:var(--red);color:var(--paper)}
+
+/* ---- 3. Atmosphere (style.md §5) — REQUIRED on every page -------------- */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--line-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 120% 90% at 50% 0%, var(--graphite) 35%, transparent 100%);
+          mask-image:radial-gradient(ellipse 120% 90% at 50% 0%, var(--graphite) 35%, transparent 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+  opacity:.045;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* All page content sits above the atmosphere */
+nav,main,footer{position:relative;z-index:2}
+
+/* ---- 4. Layout (style.md §4) ------------------------------------------ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px}
+.sec{padding:120px 0;position:relative}
+.sec-head{max-width:880px;margin-bottom:54px}
+.sec-head h2{font-size:clamp(34px,5vw,62px)}
+.sec-head p{margin-top:18px;font-size:clamp(15px,1.4vw,19px);max-width:640px}
+.lead{font-size:clamp(16px,1.6vw,21px);line-height:1.6}
+
+/* ---- 5. Logo (style.md §6.1) ------------------------------------------ */
+.logo{display:inline-flex;align-items:center;gap:11px;font-family:var(--display);
+  font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:20px;color:var(--graphite)}
+.logo .mark{
+  width:30px;height:30px;display:grid;place-items:center;
+  background:var(--red);color:var(--paper);
+  font-family:var(--mono);font-weight:700;font-size:13px;
+  clip-path:polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+}
+.logo .mark span{transform:translate(-1px,-1px)}
+
+/* ---- 6. Navigation (style.md §6.2) ------------------------------------ */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(240,240,240,.82);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.nav-in{max-width:var(--maxw);margin:0 auto;padding:14px 32px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px}
+.nav-links{display:flex;align-items:center;gap:26px;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+  text-transform:uppercase;opacity:.7;transition:opacity .2s,color .2s}
+.nav-links a:hover,.nav-links a[aria-current]{opacity:1;color:var(--red)}
+.nav-links .sep{width:1px;height:16px;background:var(--line)}
+.nav-cta{display:flex;align-items:center;gap:16px}
+.nav-phone{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--graphite)}
+.nav-toggle{display:none;background:none;border:0;cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--graphite)}
+
+/* ---- 7. Buttons (style.md §6.3) --------------------------------------- */
+.btn{
+  display:inline-flex;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:12px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+  padding:15px 26px;border:0;cursor:pointer;
+  background:var(--red);color:var(--paper);
+  transition:transform .18s var(--ease),background .2s var(--ease);
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.btn:hover{background:var(--red-deep);transform:translateY(-2px)}
+.btn .arrow{transition:transform .18s var(--ease)}
+.btn:hover .arrow{transform:translateX(5px)}
+.btn.ghost{background:transparent;color:var(--graphite);
+  border:1.5px solid var(--graphite);clip-path:none}
+.btn.ghost:hover{background:var(--graphite);color:var(--paper)}
+.btn.big{padding:19px 34px;font-size:13px}
+.btn.invert{background:var(--paper);color:var(--red)}
+.btn.invert:hover{background:#fff}
+
+/* ---- 8. Section tag / eyebrow (style.md §6.4) ------------------------- */
+.tag{display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.28em;
+  text-transform:uppercase;color:var(--graphite)}
+.tag::before{content:"";width:34px;height:2px;background:var(--red)}
+.tag .num{color:var(--red);font-weight:700}
+
+/* ---- 9. Ghost numbers (style.md §6.5) --------------------------------- */
+.ghost-num{position:absolute;font-family:var(--display);font-weight:700;
+  font-size:clamp(150px,26vw,340px);line-height:.7;
+  color:transparent;-webkit-text-stroke:1.5px var(--line);
+  z-index:0;pointer-events:none;user-select:none;letter-spacing:-.04em}
+
+/* ---- 10. Cards (style.md §6.6) ---------------------------------------- */
+.doubt,.aha-card,.comp{border:1px solid var(--line);background:var(--paper);
+  padding:38px;position:relative;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.doubt:hover{transform:translateY(-5px);box-shadow:0 26px 50px -30px var(--shadow-deep)}
+.doubt h3{font-size:22px;margin-bottom:12px}
+.card-num{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--red);font-weight:700}
+
+/* grid with visible divider lines (gap via container bg) */
+.grid-lines{display:grid;gap:1px;border:1px solid var(--line);background:var(--line)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.job,.val{background:var(--paper);padding:38px 32px;transition:background .2s var(--ease)}
+.job:hover,.val:hover{background:rgba(193,193,193,.2)}
+.job h3,.val h3{font-size:20px;margin-bottom:10px}
+.job .k,.val .k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--red);font-weight:700;display:block;margin-bottom:16px}
+
+/* ---- 11. Route fork cards (composed from grid-lines look) -------------- */
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:1px;border:1px solid var(--line);background:var(--line);margin-top:44px}
+.fork-card{background:var(--paper);padding:48px 44px;display:flex;flex-direction:column;gap:18px;
+  min-height:300px;transition:background .25s var(--ease)}
+.fork-card:hover{background:rgba(193,193,193,.16)}
+.fork-card .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--red);font-weight:700}
+.fork-card h3{font-size:clamp(26px,3vw,38px)}
+.fork-card p{flex:1}
+.fork-card .go{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--graphite);display:inline-flex;gap:10px;align-items:center;font-weight:700}
+.fork-card:hover .go{color:var(--red)}
+.fork-card:hover .go .arrow{transform:translateX(5px)}
+.fork-card .go .arrow{transition:transform .18s var(--ease)}
+
+/* ---- 12. Dashboard panel mockup (style.md §6.7) ----------------------- */
+.panel{background:var(--paper);border:1px solid var(--line);
+  box-shadow:24px 24px 0 -1px rgba(96,94,90,.08),0 30px 60px -30px var(--shadow-deep)}
+.panel-bar{background:var(--graphite);color:var(--paper);padding:13px 16px;
+  display:flex;justify-content:space-between;align-items:center}
+.panel-bar .t{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.panel-bar .dots{display:flex;gap:6px}
+.panel-bar .dots i{width:9px;height:9px;display:block;background:rgba(240,240,240,.4)}
+.panel-bar .dots i:first-child{background:var(--red)}
+.panel-body{padding:24px}
+
+/* ---- 13. Rating table (style.md §6.8) --------------------------------- */
+table.rate{width:100%;border-collapse:collapse;font-size:14px}
+table.rate th{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--graphite);font-weight:500;text-align:left;
+  background:rgba(193,193,193,.22);border-bottom:1px solid var(--line);padding:12px 14px}
+table.rate td{border-bottom:1px solid var(--line-soft);padding:14px}
+table.rate .score{font-family:var(--display);font-weight:700;font-size:20px;color:var(--graphite)}
+table.rate tr.row:hover{background:rgba(193,193,193,.18)}
+table.rate tr.alert td{background:rgba(210,22,22,.06)}
+.pill{display:inline-block;font-family:var(--mono);font-size:9.5px;padding:3px 8px;
+  border:1px solid var(--line);text-transform:uppercase;color:var(--graphite);letter-spacing:.08em}
+.pill.warn{border-color:var(--red);color:var(--red)}
+.pill.ok{border-color:#059669;color:#059669}
+
+/* ---- 14. Bars on dark section (style.md §6.9) ------------------------- */
+.blk .bar{height:10px;background:rgba(240,240,240,.14);overflow:hidden;position:relative;margin-top:8px}
+.blk .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:0;
+  transition:width 1.1s var(--ease)}
+.blk.in .bar i{width:var(--w)}
+.blk .bar-row{margin-bottom:22px}
+.blk .bar-row .lab{display:flex;justify-content:space-between;font-family:var(--mono);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+
+/* ---- 15. Stamp sticker (style.md §6.10) ------------------------------- */
+.stamp{position:absolute;top:26px;right:-44px;transform:rotate(14deg);
+  background:var(--red);color:var(--paper);
+  font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.22em;
+  padding:7px 56px;text-transform:uppercase;
+  box-shadow:0 6px 16px -6px var(--shadow-deep)}
+
+/* ---- 16. Inverted (dark) section (style.md §2 inversion) -------------- */
+.invert-sec{background:var(--graphite);color:var(--paper)}
+.invert-sec h1,.invert-sec h2,.invert-sec h3,.invert-sec h4{color:var(--paper)}
+.invert-sec .tag{color:var(--paper)}
+.invert-sec .lead,.invert-sec p{color:rgba(240,240,240,.82)}
+.invert-sec .grid-lines{border-color:rgba(240,240,240,.16);background:rgba(240,240,240,.16)}
+.invert-sec .job,.invert-sec .val{background:var(--graphite)}
+.invert-sec .job:hover,.invert-sec .val:hover{background:rgba(240,240,240,.06)}
+.invert-sec .ghost-num{-webkit-text-stroke-color:rgba(240,240,240,.16)}
+
+/* ---- 17. Final CTA (style.md §6.11) ----------------------------------- */
+.final-cta{background:var(--red);color:var(--paper);text-align:center;
+  padding:120px 0;position:relative;overflow:hidden}
+.final-cta::before{content:attr(data-word);position:absolute;inset:0;display:grid;place-items:center;
+  font-family:var(--display);font-weight:700;font-size:clamp(140px,26vw,360px);
+  color:rgba(240,240,240,.08);pointer-events:none;user-select:none;line-height:1;letter-spacing:-.04em}
+.final-cta h2{color:var(--paper);font-size:clamp(30px,4.6vw,58px);position:relative}
+.final-cta p{color:rgba(240,240,240,.9);max-width:560px;margin:18px auto 32px;position:relative}
+.final-cta .btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;position:relative}
+
+/* ---- 18. Footer (style.md §6.11) -------------------------------------- */
+.footer{background:var(--graphite);color:var(--paper)}
+.footer .wrap{padding-top:72px;padding-bottom:40px}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px;
+  padding-bottom:48px;border-bottom:1px solid rgba(240,240,240,.16)}
+.footer h4{color:var(--paper);font-size:13px;letter-spacing:.06em;margin-bottom:18px}
+.footer ul{list-style:none}
+.footer li{margin-bottom:11px}
+.footer a{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(240,240,240,.65);transition:color .2s}
+.footer a:hover{color:var(--red)}
+.footer .about{color:rgba(240,240,240,.7);font-size:14px;max-width:280px;margin-top:16px}
+.footer-meta{display:flex;justify-content:space-between;padding-top:26px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(240,240,240,.5);flex-wrap:wrap;gap:12px}
+
+/* ---- 19. Placeholder marker (unknown real facts) ---------------------- */
+[data-placeholder]{position:relative}
+.ph{border-bottom:1.5px dashed var(--red);padding-bottom:1px}
+.ph::after{content:"?";font-family:var(--mono);font-size:.55em;color:var(--red);
+  vertical-align:super;margin-left:2px}
+
+/* ---- 20. Utilities ---------------------------------------------------- */
+.hero{padding:96px 0 108px}
+.hero h1{font-size:clamp(42px,6.6vw,86px)}
+.hero .sub{margin-top:22px;max-width:600px}
+.stroke{color:transparent;-webkit-text-stroke:1.6px var(--graphite)}
+.invert-sec .stroke{-webkit-text-stroke-color:var(--paper)}
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat .n{font-family:var(--display);font-weight:700;font-size:clamp(40px,5vw,68px);
+  color:var(--red);line-height:1}
+.stat .l{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--graphite)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.crumbs{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--silver);margin-bottom:20px}
+.crumbs a:hover{color:var(--red)}
+.divider{height:1px;background:var(--line);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chip{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--line);padding:7px 12px;color:var(--graphite)}
+
+/* forms (landing-adapted from style.md app layer) */
+.form{display:grid;gap:16px;max-width:520px}
+.form label{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--graphite);display:block;margin-bottom:7px}
+.form input,.form select,.form textarea{
+  width:100%;border:1px solid var(--line);background:var(--paper);
+  padding:13px 14px;font-family:var(--body);font-size:15px;color:var(--ink);
+  transition:border-color .2s}
+.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--red)}
+.form .note{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--silver)}
+
+/* ---- 21. Reveal motion (style.md §7) ---------------------------------- */
+.reveal{opacity:0;transform:translateY(28px);
+  transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+[data-stagger] > *{opacity:0;transform:translateY(20px);
+  transition:opacity .7s var(--ease),transform .7s var(--ease)}
+[data-stagger].in > *{opacity:1;transform:none}
+
+/* ---- 22. Responsive (style.md §8) ------------------------------------- */
+@media (max-width:980px){
+  .grid-3,.grid-4,.fork,.stats-row,.footer-grid{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;
+    flex-direction:column;align-items:flex-start;gap:0;
+    background:var(--paper);border-bottom:1px solid var(--line);padding:8px 0}
+  .nav-links.open{display:flex}
+  .nav-links li{width:100%}
+  .nav-links a{display:block;padding:14px 32px;width:100%}
+  .nav-links .sep{display:none}
+  .nav-toggle{display:inline-block}
+  .stamp{right:-30px}
+}
+@media (max-width:560px){
+  .wrap,.nav-in{padding-left:20px;padding-right:20px}
+  .sec{padding:80px 0}
+  .hero{padding:64px 0 76px}
+  .fork-card,.job,.val,.doubt{padding:30px 24px}
+  .footer-grid{gap:26px}
+}
+
+/* ---- 23. Reduced motion (style.md §7) --------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  .reveal,[data-stagger] > *{opacity:1;transform:none;transition:none}
+  .blk .bar i{transition:none}
+  *{scroll-behavior:auto}
+}
