@@ -92,6 +92,7 @@ test('map page loads local geometry before the shared controller', () => {
   assert.match(html, /data-map-region-layer/);
   assert.match(html, /data-map-marker-layer/);
   assert.match(html, /data-map-error/);
+  assert.doesNotMatch(html, /id=["']map-shadow["']/);
   assert.doesNotMatch(html, /data-focus-(?:x|y|scale)=/);
   assert.doesNotMatch(
     html,
@@ -103,6 +104,46 @@ test('catalog and demo points reference real generated IDs', () => {
   const ids = new Set(regionPayload.regions.map((region) => region.id));
   assert.equal(partnerMapCatalog.sortRegions(regionPayload.regions).length, 85);
   partnerMapCatalog.demoRegionIds.forEach((id) => assert.ok(ids.has(id), id));
+});
+
+test('catalog validates the generated metadata and record count together', () => {
+  assert.equal(
+    partnerMapCatalog.isValidPayload(regionPayload.meta, regionPayload.regions),
+    true
+  );
+  assert.equal(
+    partnerMapCatalog.isValidPayload(null, regionPayload.regions),
+    false
+  );
+  assert.equal(
+    partnerMapCatalog.isValidPayload({ count: 84 }, regionPayload.regions),
+    false
+  );
+  assert.equal(
+    partnerMapCatalog.isValidPayload(
+      regionPayload.meta,
+      regionPayload.regions.slice(0, -1)
+    ),
+    false
+  );
+});
+
+test('invalid map payload hides the SVG before revealing the fallback', () => {
+  const source = fs.readFileSync(path.join(prototypeRoot, 'assets/site.js'), 'utf8');
+  const validationBranch = source.match(
+    /if \(\s*!regionLayer\s*\|\|\s*!partnerMapCatalog\.isValidPayload\(regionMeta, regionDefinitions\)\s*\) \{[\s\S]*?\n    \}/
+  );
+  const validationIndex = source.indexOf(
+    'partnerMapCatalog.isValidPayload(regionMeta, regionDefinitions)'
+  );
+  const creationIndex = source.indexOf('regionDefinitions.forEach');
+
+  assert.ok(validationBranch, 'invalid payload branch must use catalog validation');
+  assert.match(
+    validationBranch[0],
+    /viewport\.hidden = true;[\s\S]*?errorMessage\.hidden = false;/
+  );
+  assert.ok(validationIndex >= 0 && validationIndex < creationIndex);
 });
 
 test('all primary partner map entries point to the new page', () => {

@@ -81,6 +81,17 @@ var partnerMapDemoData = Object.freeze({
 
 var partnerMapCatalog = {
   demoRegionIds: Object.keys(partnerMapDemoData),
+  isValidPayload: function (meta, regions) {
+    return (
+      meta !== null &&
+      typeof meta === 'object' &&
+      !Array.isArray(meta) &&
+      meta.count === 85 &&
+      Array.isArray(regions) &&
+      regions.length > 0 &&
+      regions.length === meta.count
+    );
+  },
   sortRegions: function (regions) {
     return regions.slice().sort(function (left, right) {
       return left.name.localeCompare(right.name, 'ru') ||
@@ -135,8 +146,9 @@ if (typeof module !== 'undefined' && module.exports) {
     var panelFormats = root.querySelector('[data-map-panel-formats]');
     var closeButton = root.querySelector('[data-map-close]');
     var status = root.querySelector('[data-map-status]');
+    var regionMeta = window.FTPartnerMapRegionMeta;
     var regionDefinitions = Array.isArray(window.FTPartnerMapRegions)
-      ? partnerMapCatalog.sortRegions(window.FTPartnerMapRegions)
+      ? window.FTPartnerMapRegions
       : [];
     var regionLayer = root.querySelector('[data-map-region-layer]');
     var markerLayer = root.querySelector('[data-map-marker-layer]');
@@ -148,12 +160,18 @@ if (typeof module !== 'undefined' && module.exports) {
 
     if (!viewport || !layer || !panel || !panelTitle) return;
 
-    if (!regionLayer || !regionDefinitions.length) {
+    if (
+      !regionLayer ||
+      !partnerMapCatalog.isValidPayload(regionMeta, regionDefinitions)
+    ) {
+      viewport.hidden = true;
       if (errorMessage) errorMessage.hidden = false;
       if (select) select.disabled = true;
       if (status) status.textContent = 'Контуры субъектов не загрузились';
       return;
     }
+
+    regionDefinitions = partnerMapCatalog.sortRegions(regionDefinitions);
 
     var svgNamespace = 'http://www.w3.org/2000/svg';
     var regionElementsById = {};
