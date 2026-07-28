@@ -14,6 +14,50 @@ const fixture = JSON.parse(fs.readFileSync(
   'utf8'
 ));
 
+function orientation(a, b, c) {
+  const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  if (Math.abs(cross) < 1e-9) return 0;
+  return cross > 0 ? 1 : -1;
+}
+
+function pointOnSegment(a, b, point) {
+  return point[0] >= Math.min(a[0], b[0]) - 1e-9 &&
+    point[0] <= Math.max(a[0], b[0]) + 1e-9 &&
+    point[1] >= Math.min(a[1], b[1]) - 1e-9 &&
+    point[1] <= Math.max(a[1], b[1]) + 1e-9;
+}
+
+function segmentsIntersect(a, b, c, d) {
+  const first = orientation(a, b, c);
+  const second = orientation(a, b, d);
+  const third = orientation(c, d, a);
+  const fourth = orientation(c, d, b);
+  if (first !== second && third !== fourth) return true;
+  return (first === 0 && pointOnSegment(a, b, c)) ||
+    (second === 0 && pointOnSegment(a, b, d)) ||
+    (third === 0 && pointOnSegment(c, d, a)) ||
+    (fourth === 0 && pointOnSegment(c, d, b));
+}
+
+function assertRoundedPathIsValid(pathData) {
+  pathData.match(/M[^M]+?Z/g).forEach((ringData) => {
+    const values = ringData.match(/-?\d+(?:\.\d+)?/g).map(Number);
+    const ring = Array.from({ length: values.length / 2 }, (_, index) => [
+      values[index * 2],
+      values[index * 2 + 1]
+    ]);
+    const edgeCount = ring.length - 1;
+    for (let first = 0; first < edgeCount; first += 1) {
+      for (let second = first + 1; second < edgeCount; second += 1) {
+        if (second === first + 1 || (first === 0 && second === edgeCount - 1)) continue;
+        assert.ok(!segmentsIntersect(
+          ring[first], ring[first + 1], ring[second], ring[second + 1]
+        ));
+      }
+    }
+  });
+}
+
 test('generator filters non-Russian and non-subject features', () => {
   const payload = buildRegionDataset(fixture, { sourceVersion: 'test' });
   assert.deepEqual(
@@ -183,4 +227,73 @@ test('generator retains a valid fitted ring when simplification creates a crossi
   };
 
   assert.doesNotThrow(() => buildRegionDataset(collection));
+});
+
+test('generator rejects a self-crossing source ring even when simplification hides it', () => {
+  const feature = (id, name, coordinates) => ({
+    type: 'Feature',
+    properties: { adm0_a3: 'RUS', iso_3166_2: id, name_ru: name },
+    geometry: { type: 'Polygon', coordinates: [coordinates] }
+  });
+  const extentAnchor = (id, name, coordinate) => feature(id, name, [
+    coordinate,
+    [coordinate[0] + 0.01, coordinate[1]],
+    [coordinate[0], coordinate[1] + 0.01],
+    coordinate
+  ]);
+  const collection = {
+    type: 'FeatureCollection',
+    features: [
+      feature('RU-XXX', 'Пересекающийся регион', [
+        [60, 50],
+        [61, 50],
+        [61, 51],
+        [60, 51],
+        [60, 50.5],
+        [60.01, 50.51],
+        [60, 50.51],
+        [60.01, 50.5],
+        [60, 50]
+      ]),
+      extentAnchor('UA-40', 'Севастополь', [33.645356, 44.425116]),
+      extentAnchor('RU-KAM', 'Камчатский край', [168.110362, 54.503485]),
+      extentAnchor('RU-PRI', 'Приморский край', [130.699962, 42.295111]),
+      extentAnchor('RU-MUR', 'Мурманская область', [36.593598, 80.158759])
+    ]
+  };
+
+  assert.throws(() => buildRegionDataset(collection), /самопересечение/);
+});
+
+test('generator does not emit a rounding-created crossing for a close Arctic boundary', () => {
+  const feature = (id, name, coordinates) => ({
+    type: 'Feature',
+    properties: { adm0_a3: 'RUS', iso_3166_2: id, name_ru: name },
+    geometry: { type: 'Polygon', coordinates: [coordinates] }
+  });
+  const extentAnchor = (id, name, coordinate) => feature(id, name, [
+    coordinate,
+    [coordinate[0] + 0.01, coordinate[1]],
+    [coordinate[0], coordinate[1] + 0.01],
+    coordinate
+  ]);
+  const collection = {
+    type: 'FeatureCollection',
+    features: [
+      feature('RU-ARK', 'Архангельская область', [
+        [56.98699, 74.690497],
+        [56.973318, 74.690497],
+        [56.944835, 74.707343],
+        [56.555675, 74.683661],
+        [56.98699, 74.690497]
+      ]),
+      extentAnchor('UA-40', 'Севастополь', [33.645356, 44.425116]),
+      extentAnchor('RU-KAM', 'Камчатский край', [168.110362, 54.503485]),
+      extentAnchor('RU-PRI', 'Приморский край', [130.699962, 42.295111]),
+      extentAnchor('RU-MUR', 'Мурманская область', [36.593598, 80.158759])
+    ]
+  };
+
+  const region = buildRegionDataset(collection).regions.find((item) => item.id === 'RU-ARK');
+  assertRoundedPathIsValid(region.path);
 });

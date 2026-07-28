@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const VIEWBOX = Object.freeze({ width: 1120, height: 520, margin: 24 });
-const SIMPLIFY_TOLERANCE = 0.45;
+const SIMPLIFY_TOLERANCE = 0.15;
 const FOCUS_PADDING = 36;
 const NAME_OVERRIDES = Object.freeze({ 'RU-ALT': 'Алтайский край' });
 const EXCLUDED_IDS = new Set(['RU-X01~']);
@@ -37,6 +37,10 @@ function albersRaw(position) {
 function round2(value) {
   const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
   return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+function roundRing(ring) {
+  return ring.map((point) => [round2(point[0]), round2(point[1])]);
 }
 
 function assertFeatureCollection(featureCollection) {
@@ -269,15 +273,21 @@ function buildRegionDataset(featureCollection, options = {}) {
         offsetX + (point[0] - minRawX) * fitScale,
         VIEWBOX.height - offsetY - (point[1] - minRawY) * fitScale
       ]);
+      assertValidRing(fitted, region.id);
+      const roundedFitted = roundRing(fitted);
       const simplified = simplifyRing(fitted);
-      let selected = uniqueVertices(simplified) < 3 ? fitted : simplified;
-      try {
-        assertValidRing(selected, region.id);
-      } catch (error) {
-        selected = fitted;
+      if (uniqueVertices(simplified) >= 3) {
+        try {
+          assertValidRing(simplified, region.id);
+          const roundedSimplified = roundRing(simplified);
+          assertValidRing(roundedSimplified, region.id);
+          return roundedSimplified;
+        } catch (error) {
+          // Preserve the already-validated fitted source ring below.
+        }
       }
-      assertValidRing(selected, region.id);
-      return selected.map((point) => [round2(point[0]), round2(point[1])]);
+      assertValidRing(roundedFitted, region.id);
+      return roundedFitted;
     });
 
     const points = rings.flat();

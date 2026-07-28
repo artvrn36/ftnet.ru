@@ -23,7 +23,7 @@
 - Use `iso_3166_2` as the runtime ID. The pinned source therefore retains `UA-43` and `UA-40` for the two features assigned by Natural Earth to `adm0_a3 === "RUS"`.
 - Projection: Albers equal-area conic, standard parallels `52°` and `64°`, central meridian `105°`, latitude of origin `0°`.
 - Fit projected geometry into `viewBox="0 0 1120 520"` with `24` SVG units of outer margin.
-- Simplify final SVG coordinates with Douglas–Peucker tolerance `0.45`; keep closed rings, polygon parts, and islands.
+- Simplify final SVG coordinates with Douglas–Peucker tolerance `0.15`; keep closed rings, polygon parts, and islands.
 - Auto-fit uses `36` SVG units of internal padding and clamps scale to `1×–4×`.
 - Generated asset must be deterministic and no larger than `512000` bytes. If the limit cannot be met, stop for visual review instead of deleting subjects or islands.
 - Runtime globals: `window.FTPartnerMapRegions` is the region array and `window.FTPartnerMapRegionMeta` is source metadata.
@@ -268,7 +268,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const VIEWBOX = Object.freeze({ width: 1120, height: 520, margin: 24 });
-const SIMPLIFY_TOLERANCE = 0.45;
+const SIMPLIFY_TOLERANCE = 0.15;
 const FOCUS_PADDING = 36;
 const NAME_OVERRIDES = Object.freeze({ 'RU-ALT': 'Алтайский край' });
 const EXCLUDED_IDS = new Set(['RU-X01~']);
@@ -309,7 +309,7 @@ function albersRaw(position) {
 6. Project every coordinate with `albersRaw`.
 7. Compute the global projected extent, choose one uniform fit scale, and
    invert Y so all output points fit inside the `24`-unit margin.
-8. Simplify each fitted ring with Douglas–Peucker tolerance `0.45`; explicitly
+8. Simplify each fitted ring with Douglas–Peucker tolerance `0.15`; explicitly
    restore the first point as the last point.
 9. If simplification leaves fewer than three unique vertices, retain the
    unsimplified fitted ring for that part.
