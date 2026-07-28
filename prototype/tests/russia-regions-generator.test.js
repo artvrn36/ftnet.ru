@@ -80,6 +80,37 @@ test('generator rejects malformed iso_3166_2 values', () => {
   assert.throws(() => buildRegionDataset(malformedId), /iso_3166_2/);
 });
 
+test('generator accepts source-preserved Ukrainian and standard Russian subject IDs', () => {
+  const ids = ['RU-AD', 'UA-40', 'UA-43'];
+  const sourcePreservedIds = {
+    type: 'FeatureCollection',
+    features: ids.map((id, index) => {
+      const longitude = 70 + index * 4;
+      return {
+        type: 'Feature',
+        properties: {
+          adm0_a3: 'RUS',
+          iso_3166_2: id,
+          name_ru: `Тестовый регион ${index + 1}`
+        },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[
+            [longitude, 50],
+            [longitude + 1, 50],
+            [longitude + 1, 51],
+            [longitude, 51],
+            [longitude, 50]
+          ]]
+        }
+      };
+    })
+  };
+
+  const payload = buildRegionDataset(sourcePreservedIds);
+  assert.deepEqual(payload.regions.map((region) => region.id).sort(), ids);
+});
+
 test('generator calculates global extent without spreading a large coordinate array', () => {
   const featureCount = 30000;
   const largeCollection = {
