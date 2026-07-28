@@ -9,6 +9,7 @@ const SIMPLIFY_TOLERANCE = 0.45;
 const FOCUS_PADDING = 36;
 const NAME_OVERRIDES = Object.freeze({ 'RU-ALT': 'Алтайский край' });
 const EXCLUDED_IDS = new Set(['RU-X01~']);
+const ISO_3166_2_PATTERN = /^[A-Z]{2}-[A-Z0-9]{1,3}$/;
 
 function radians(degrees) {
   return degrees * Math.PI / 180;
@@ -53,6 +54,9 @@ function normalizeFeature(feature) {
     : '';
 
   if (!id) throw new Error('Не указан iso_3166_2');
+  if (!ISO_3166_2_PATTERN.test(id)) {
+    throw new Error(`Некорректный iso_3166_2: ${id}`);
+  }
 
   const configuredName = NAME_OVERRIDES[id] || (properties && properties.name_ru);
   const name = typeof configuredName === 'string' ? configuredName.normalize('NFC').trim() : '';
@@ -233,13 +237,20 @@ function buildRegionDataset(featureCollection, options = {}) {
     ...region,
     rings: region.rings.map((ring) => ensureClosed(ring).map(albersRaw))
   }));
-  const projectedPoints = projectedRegions.flatMap((region) => region.rings.flat());
-  if (!projectedPoints.length) throw new Error('Не найдено российских субъектов');
-
-  const minRawX = Math.min(...projectedPoints.map((point) => point[0]));
-  const maxRawX = Math.max(...projectedPoints.map((point) => point[0]));
-  const minRawY = Math.min(...projectedPoints.map((point) => point[1]));
-  const maxRawY = Math.max(...projectedPoints.map((point) => point[1]));
+  let minRawX = Infinity;
+  let maxRawX = -Infinity;
+  let minRawY = Infinity;
+  let maxRawY = -Infinity;
+  projectedRegions.forEach((region) => {
+    region.rings.forEach((ring) => {
+      ring.forEach((point) => {
+        minRawX = Math.min(minRawX, point[0]);
+        maxRawX = Math.max(maxRawX, point[0]);
+        minRawY = Math.min(minRawY, point[1]);
+        maxRawY = Math.max(maxRawY, point[1]);
+      });
+    });
+  });
   const rawWidth = maxRawX - minRawX;
   const rawHeight = maxRawY - minRawY;
   if (!Number.isFinite(rawWidth) || !Number.isFinite(rawHeight) || rawWidth <= 0 || rawHeight <= 0) {
@@ -304,6 +315,7 @@ function buildRegionDataset(featureCollection, options = {}) {
       projection: {
         name: 'Albers equal-area conic',
         centralMeridian: 105,
+        latitudeOrigin: 0,
         standardParallels: [52, 64]
       },
       simplifyTolerance: SIMPLIFY_TOLERANCE,
@@ -370,6 +382,7 @@ module.exports = {
   FOCUS_PADDING,
   NAME_OVERRIDES,
   EXCLUDED_IDS,
+  ISO_3166_2_PATTERN,
   radians,
   normalizedLongitudeDelta,
   albersRaw,

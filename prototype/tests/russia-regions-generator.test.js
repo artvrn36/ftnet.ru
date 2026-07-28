@@ -73,3 +73,50 @@ test('missing IDs, Russian names and unsupported geometry fail generation', () =
   invalidGeometry.features[0].geometry.type = 'Point';
   assert.throws(() => buildRegionDataset(invalidGeometry), /Polygon/);
 });
+
+test('generator rejects malformed iso_3166_2 values', () => {
+  const malformedId = structuredClone(fixture);
+  malformedId.features[0].properties.iso_3166_2 = 'not-an-iso-id';
+  assert.throws(() => buildRegionDataset(malformedId), /iso_3166_2/);
+});
+
+test('generator calculates global extent without spreading a large coordinate array', () => {
+  const featureCount = 30000;
+  const largeCollection = {
+    type: 'FeatureCollection',
+    features: Array.from({ length: featureCount }, (_, index) => {
+      const longitude = 60 + (index % 200) * 0.3;
+      const latitude = 45 + Math.floor(index / 200) * 0.1;
+      return {
+        type: 'Feature',
+        properties: {
+          adm0_a3: 'RUS',
+          iso_3166_2: `RU-${index.toString(36).toUpperCase().padStart(3, '0')}`,
+          name_ru: `Регион ${index}`
+        },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [[
+            [longitude, latitude],
+            [longitude + 0.1, latitude],
+            [longitude + 0.1, latitude + 0.05],
+            [longitude, latitude + 0.05],
+            [longitude, latitude]
+          ]]
+        }
+      };
+    })
+  };
+
+  const payload = buildRegionDataset(largeCollection);
+  assert.equal(payload.regions.length, featureCount);
+  payload.regions.forEach((region) => {
+    assert.ok(region.bbox[0] >= 0 && region.bbox[2] <= 1120);
+    assert.ok(region.bbox[1] >= 0 && region.bbox[3] <= 520);
+  });
+});
+
+test('projection metadata declares latitude origin zero', () => {
+  const payload = buildRegionDataset(fixture, { sourceVersion: 'test' });
+  assert.equal(payload.meta.projection.latitudeOrigin, 0);
+});
