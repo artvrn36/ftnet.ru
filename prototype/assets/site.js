@@ -56,6 +56,9 @@ var partnerMapModel = {
       viewportWidth > 0 &&
       viewportWidth <= 980;
   },
+  shouldClosePanelForKey: function (state, key) {
+    return Boolean(state && state.panelOpen && key === 'Escape');
+  },
   selectRegion: function (state, regionId) {
     return Object.assign({}, state, {
       selectedRegionId: regionId,
@@ -427,8 +430,8 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     });
 
-    root.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && state.panelOpen) {
+    document.addEventListener('keydown', function (event) {
+      if (partnerMapModel.shouldClosePanelForKey(state, event.key)) {
         event.preventDefault();
         closePanel();
       }

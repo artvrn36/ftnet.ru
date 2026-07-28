@@ -85,6 +85,15 @@ test('only compact viewports align the map stage when a region opens', () => {
   assert.equal(partnerMapModel.shouldAlignStage(1440), false);
 });
 
+test('Escape closes only an open map panel', () => {
+  const closed = partnerMapModel.createState();
+  const open = partnerMapModel.selectRegion(closed, 'moscow');
+
+  assert.equal(partnerMapModel.shouldClosePanelForKey(open, 'Escape'), true);
+  assert.equal(partnerMapModel.shouldClosePanelForKey(open, 'Enter'), false);
+  assert.equal(partnerMapModel.shouldClosePanelForKey(closed, 'Escape'), false);
+});
+
 test('panning preserves scale and shifts the viewport', () => {
   const state = partnerMapModel.zoom(partnerMapModel.createState(), 2);
   const moved = partnerMapModel.pan(state, 24, -16);
@@ -352,13 +361,21 @@ test('compact map keeps the selected region in a fixed non-modal bottom sheet', 
   const compactMedia = css.match(
     /@media \(max-width:980px\)\{([\s\S]*?)\n\}/
   );
+  const compactLandscapeMedia = css.match(
+    /@media \(max-width:980px\) and \(max-height:500px\)\{([\s\S]*?)\n\}/
+  );
   const desktopPanel = css.match(/\.partner-map-panel\{([^}]*)\}/);
 
   assert.ok(compactMedia, 'compact map breakpoint must exist');
+  assert.ok(compactLandscapeMedia, 'compact landscape breakpoint must exist');
   assert.ok(desktopPanel, 'desktop map panel styles must exist');
   assert.match(
     compactMedia[1],
-    /\.partner-map-panel\{[^}]*position:fixed;[^}]*max-height:min\(72svh,620px,calc\(100svh - 320px\)\)/
+    /\.partner-map-shell\{[^}]*--partner-map-sheet-height:min\(72svh,620px,max\(260px,calc\(100svh - 320px\)\)\)/
+  );
+  assert.match(
+    compactMedia[1],
+    /\.partner-map-panel\{[^}]*position:fixed;[^}]*max-height:var\(--partner-map-sheet-height\)/
   );
   assert.match(
     compactMedia[1],
@@ -366,7 +383,15 @@ test('compact map keeps the selected region in a fixed non-modal bottom sheet', 
   );
   assert.match(
     compactMedia[1],
-    /\.partner-map-shell\.has-selection\{padding-bottom:calc\(72svh \+ 24px\)\}/
+    /\.partner-map-shell\.has-selection\{[^}]*padding-bottom:calc\(var\(--partner-map-sheet-height\) \+ 24px\)/
+  );
+  assert.match(
+    compactLandscapeMedia[1],
+    /\.partner-map-shell\{[^}]*--partner-map-sheet-height:min\(72svh,180px\)/
+  );
+  assert.match(
+    compactLandscapeMedia[1],
+    /\.partner-map-stage\{[^}]*grid-template-rows:max-content minmax\(360px,54svh\)/
   );
   assert.doesNotMatch(
     desktopPanel[1],
@@ -377,6 +402,14 @@ test('compact map keeps the selected region in a fixed non-modal bottom sheet', 
   assert.match(
     controller,
     /partnerMapModel\.shouldAlignStage\(window\.innerWidth\)[\s\S]*?window\.scrollTo/
+  );
+  assert.match(
+    controller,
+    /document\.addEventListener\('keydown',[\s\S]*?partnerMapModel\.shouldClosePanelForKey\(state, event\.key\)/
+  );
+  assert.doesNotMatch(
+    controller,
+    /root\.addEventListener\('keydown',[\s\S]*?Escape/
   );
 });
 
