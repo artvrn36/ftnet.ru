@@ -65,8 +65,42 @@ var partnerMapModel = {
   }
 };
 
+var partnerMapDemoData = Object.freeze({
+  'RU-SPE': { points: ['Демонстрационная точка 01'] },
+  'RU-MOW': {
+    points: ['Демонстрационная точка 01', 'Демонстрационная точка 02']
+  },
+  'RU-KDA': { points: ['Демонстрационная точка 01'] },
+  'RU-TA': { points: ['Демонстрационная точка 01'] },
+  'RU-SVE': {
+    points: ['Демонстрационная точка 01', 'Демонстрационная точка 02']
+  },
+  'RU-NVS': { points: ['Демонстрационная точка 01'] },
+  'RU-PRI': { points: ['Демонстрационная точка 01'] }
+});
+
+var partnerMapCatalog = {
+  demoRegionIds: Object.keys(partnerMapDemoData),
+  sortRegions: function (regions) {
+    return regions.slice().sort(function (left, right) {
+      return left.name.localeCompare(right.name, 'ru') ||
+        left.id.localeCompare(right.id);
+    });
+  },
+  demoFor: function (regionId) {
+    return partnerMapDemoData[regionId] || { points: [] };
+  },
+  markerAnchor: function (region) {
+    return {
+      x: (region.bbox[0] + region.bbox[2]) / 2,
+      y: (region.bbox[1] + region.bbox[3]) / 2
+    };
+  }
+};
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports.partnerMapModel = partnerMapModel;
+  module.exports.partnerMapCatalog = partnerMapCatalog;
 }
 
 (function () {
@@ -91,7 +125,6 @@ if (typeof module !== 'undefined' && module.exports) {
 
     var viewport = root.querySelector('[data-map-viewport]');
     var layer = root.querySelector('[data-map-layer]');
-    var regions = Array.prototype.slice.call(root.querySelectorAll('[data-region-id]'));
     var select = root.querySelector('[data-region-select]');
     var panel = root.querySelector('[data-map-panel]');
     var panelTitle = root.querySelector('[data-map-panel-title]');
@@ -102,6 +135,12 @@ if (typeof module !== 'undefined' && module.exports) {
     var panelFormats = root.querySelector('[data-map-panel-formats]');
     var closeButton = root.querySelector('[data-map-close]');
     var status = root.querySelector('[data-map-status]');
+    var regionDefinitions = Array.isArray(window.FTPartnerMapRegions)
+      ? partnerMapCatalog.sortRegions(window.FTPartnerMapRegions)
+      : [];
+    var regionLayer = root.querySelector('[data-map-region-layer]');
+    var markerLayer = root.querySelector('[data-map-marker-layer]');
+    var errorMessage = root.querySelector('[data-map-error]');
     var state = partnerMapModel.createState();
     var lastInitiator = null;
     var drag = null;
@@ -109,14 +148,84 @@ if (typeof module !== 'undefined' && module.exports) {
 
     if (!viewport || !layer || !panel || !panelTitle) return;
 
+    if (!regionLayer || !regionDefinitions.length) {
+      if (errorMessage) errorMessage.hidden = false;
+      if (select) select.disabled = true;
+      if (status) status.textContent = 'Контуры субъектов не загрузились';
+      return;
+    }
+
+    var svgNamespace = 'http://www.w3.org/2000/svg';
+    var regionElementsById = {};
+    var definitionsById = {};
+
+    regionDefinitions.forEach(function (definition) {
+      var region = document.createElementNS(svgNamespace, 'path');
+      region.setAttribute('class', 'partner-map-region');
+      region.setAttribute('d', definition.path);
+      region.setAttribute('role', 'button');
+      region.setAttribute('tabindex', '0');
+      region.setAttribute('aria-label', definition.name + ', выбрать субъект');
+      region.setAttribute('aria-pressed', 'false');
+      region.setAttribute('data-region-id', definition.id);
+      regionLayer.appendChild(region);
+      regionElementsById[definition.id] = region;
+      definitionsById[definition.id] = definition;
+
+      if (select) {
+        var option = document.createElement('option');
+        option.value = definition.id;
+        option.textContent = definition.name;
+        select.appendChild(option);
+      }
+    });
+
+    if (markerLayer) {
+      partnerMapCatalog.demoRegionIds.forEach(function (regionId) {
+        var definition = definitionsById[regionId];
+        if (!definition) return;
+
+        var demo = partnerMapCatalog.demoFor(regionId);
+        var anchor = partnerMapCatalog.markerAnchor(definition);
+        var marker = document.createElementNS(svgNamespace, 'g');
+        var circle = document.createElementNS(svgNamespace, 'circle');
+        marker.setAttribute(
+          'transform',
+          'translate(' + anchor.x + ' ' + anchor.y + ')'
+        );
+        circle.setAttribute('r', '12');
+        marker.appendChild(circle);
+
+        if (demo.points.length > 1) {
+          var count = document.createElementNS(svgNamespace, 'text');
+          count.setAttribute('x', '0');
+          count.setAttribute('y', '4');
+          count.setAttribute('text-anchor', 'middle');
+          count.setAttribute('fill', '#f0f0f0');
+          count.setAttribute('font-family', 'monospace');
+          count.setAttribute('font-size', '10');
+          count.textContent = String(demo.points.length);
+          marker.appendChild(count);
+        } else {
+          var mark = document.createElementNS(svgNamespace, 'path');
+          mark.setAttribute('d', 'M-4 0H4M0-4V4');
+          marker.appendChild(mark);
+        }
+
+        markerLayer.appendChild(marker);
+      });
+    }
+
+    var regions = regionDefinitions.map(function (definition) {
+      return regionElementsById[definition.id];
+    });
+
     var viewBox = viewport.viewBox && viewport.viewBox.baseVal;
     var viewportWidth = viewBox && viewBox.width ? viewBox.width : viewport.clientWidth;
     var viewportHeight = viewBox && viewBox.height ? viewBox.height : viewport.clientHeight;
 
-    function regionById(regionId) {
-      return regions.find(function (region) {
-        return region.getAttribute('data-region-id') === regionId;
-      });
+    function definitionById(regionId) {
+      return definitionsById[regionId] || null;
     }
 
     function bounded(nextState) {
@@ -126,10 +235,6 @@ if (typeof module !== 'undefined' && module.exports) {
         x: clamp(nextState.x, -maxX, maxX),
         y: clamp(nextState.y, -maxY, maxY)
       });
-    }
-
-    function textValue(region, name, fallback) {
-      return region.getAttribute('data-' + name) || fallback;
     }
 
     function render() {
@@ -155,17 +260,16 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
 
-      var region = regionById(state.selectedRegionId);
-      if (!region) return;
+      var definition = definitionById(state.selectedRegionId);
+      if (!definition) return;
 
-      var name = textValue(region, 'region-name', 'Демонстрационный регион');
-      var pointNames = textValue(region, 'points', '');
-      panelTitle.textContent = name;
+      var pointNames = partnerMapCatalog.demoFor(definition.id).points;
+      panelTitle.textContent = definition.name;
       panelLead.textContent = 'Условная схема · демонстрационные данные · не для навигации';
 
-      if (pointNames) {
+      if (pointNames.length) {
         panelPoints.textContent = '';
-        pointNames.split('|').forEach(function (pointName) {
+        pointNames.forEach(function (pointName) {
           var item = document.createElement('li');
           item.textContent = pointName;
           panelPoints.appendChild(item);
@@ -177,37 +281,22 @@ if (typeof module !== 'undefined' && module.exports) {
         panelPoints.appendChild(emptyItem);
       }
 
-      panelAddress.textContent = textValue(
-        region,
-        'address',
-        'Адрес: production-данные не подключены'
-      );
-      panelZone.textContent = textValue(
-        region,
-        'zone',
-        'Индивидуальная зона обслуживания: production-данные не подключены'
-      );
-      panelFormats.textContent = textValue(
-        region,
-        'formats',
-        'Доступные форматы франшизы: production-данные не подключены'
-      );
+      panelAddress.textContent = 'Адрес: production-данные не подключены';
+      panelZone.textContent =
+        'Индивидуальная зона обслуживания: production-данные не подключены';
+      panelFormats.textContent =
+        'Доступные форматы франшизы: production-данные не подключены';
       if (select) select.value = state.selectedRegionId;
-      if (status) status.textContent = 'Выбран регион: ' + name;
+      if (status) status.textContent = 'Выбран регион: ' + definition.name;
     }
 
     function selectRegion(regionId, initiator) {
-      var region = regionById(regionId);
-      if (!region) return;
+      var definition = definitionById(regionId);
+      if (!definition) return;
 
-      lastInitiator = initiator || region;
+      lastInitiator = initiator || regionElementsById[regionId];
       state = partnerMapModel.selectRegion(state, regionId);
-      state = partnerMapModel.fitRegion(state, {
-        x: Number(region.getAttribute('data-focus-x')) || 0,
-        y: Number(region.getAttribute('data-focus-y')) || 0,
-        scale: Number(region.getAttribute('data-focus-scale')) || 1
-      });
-      state = bounded(state);
+      state = bounded(partnerMapModel.fitRegion(state, definition.focus));
       render();
       panelTitle.focus({ preventScroll: true });
     }

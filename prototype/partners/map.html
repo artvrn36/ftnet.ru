@@ -33,7 +33,7 @@
         <div class="crumbs"><a href="../index.html">FTNET</a> / <a href="index.html">Партнёрам</a> / Карта</div>
         <span class="tag"><span class="num">MAP</span> / Навигатор партнёра</span>
         <h1>Карта партнёров</h1>
-        <p>Выберите демонстрационный регион на карте или в списке. Масштабируйте кнопками, перемещайте карту мышью или стрелками.</p>
+        <p>Выберите субъект России на карте или в списке. Масштабируйте кнопками, перемещайте карту мышью или стрелками.</p>
       </div>
       <div class="partner-map-disclaimer" role="note">
         Условная схема · демонстрационные данные · не для навигации
@@ -52,13 +52,6 @@
             <span>Регион списком</span>
             <select data-region-select>
               <option value="">Выберите регион</option>
-              <option value="northwest">Северо-Запад</option>
-              <option value="moscow">Москва и Московская область</option>
-              <option value="volga">Поволжье</option>
-              <option value="south">Юг России</option>
-              <option value="ural">Урал</option>
-              <option value="siberia">Сибирь</option>
-              <option value="far-east">Дальний Восток</option>
             </select>
           </label>
         </div>
@@ -69,7 +62,7 @@
             data-map-viewport
             viewBox="0 0 1120 520"
             role="group"
-            aria-label="Условная интерактивная схема регионов России"
+            aria-label="Интерактивная контурная карта субъектов России"
             tabindex="0"
           >
             <defs>
@@ -83,148 +76,18 @@
             <rect width="1120" height="520" fill="url(#map-grid)"/>
 
             <g data-map-layer>
-              <path
-                class="partner-map-country"
-                d="M49 213L81 175 129 169 154 131 209 117 251 129 283 108 334 123 367 105 421 122 468 106 517 120 554 99 598 116 642 101 683 123 728 112 772 132 814 120 859 142 898 132 935 154 978 148 1009 176 1061 188 1080 222 1058 247 1071 282 1037 298 1000 289 970 317 921 305 892 337 848 329 823 357 776 345 746 367 701 349 655 367 611 348 565 360 519 343 480 361 437 341 397 354 356 331 314 342 279 316 240 324 207 297 170 306 145 276 105 280 84 250 55 245Z"
-              />
-
+              <g data-map-region-layer></g>
               <g class="partner-map-highways" aria-hidden="true">
                 <path d="M84 231C192 210 286 216 393 232S589 257 716 241 932 213 1046 232"/>
                 <path d="M166 193C257 246 347 263 452 266S650 249 793 292 945 288 1027 255"/>
                 <path d="M259 143C350 191 425 213 536 207S732 168 851 192 975 225 1058 219"/>
               </g>
-
-              <path
-                class="partner-map-region"
-                d="M56 214L82 177 130 170 155 133 208 119 248 131 233 208 181 242 106 279 84 250 55 245Z"
-                role="button"
-                tabindex="0"
-                aria-label="Северо-Запад, выбрать регион"
-                aria-pressed="false"
-                data-region-id="northwest"
-                data-region-name="Северо-Запад"
-                data-points="Демонстрационная точка 01"
-                data-address="Адрес точки: production-данные не подключены"
-                data-zone="Индивидуальная зона обслуживания: production-данные не подключены"
-                data-formats="Доступные форматы франшизы: production-данные не подключены"
-                data-focus-x="448"
-                data-focus-y="56"
-                data-focus-scale="1.8"
-              />
-              <path
-                class="partner-map-region"
-                d="M233 208L248 131 283 110 335 125 368 107 399 129 389 211 326 244 268 250Z"
-                role="button"
-                tabindex="0"
-                aria-label="Москва и Московская область, выбрать регион"
-                aria-pressed="false"
-                data-region-id="moscow"
-                data-region-name="Москва и Московская область"
-                data-points="Демонстрационная точка 01|Демонстрационная точка 02"
-                data-address="Адреса точек: production-данные не подключены"
-                data-zone="Индивидуальные зоны обслуживания: production-данные не подключены"
-                data-formats="Доступные форматы франшизы: production-данные не подключены"
-                data-focus-x="400"
-                data-focus-y="100"
-                data-focus-scale="2.15"
-              />
-              <path
-                class="partner-map-region"
-                d="M268 250L326 244 389 211 462 218 480 274 438 341 397 354 356 331 314 342 279 316 240 324 207 297Z"
-                role="button"
-                tabindex="0"
-                aria-label="Юг России, выбрать регион"
-                aria-pressed="false"
-                data-region-id="south"
-                data-region-name="Юг России"
-                data-points=""
-                data-address="Адрес: production-данные не подключены"
-                data-zone="Индивидуальная зона обслуживания: production-данные не подключены"
-                data-formats="Доступные форматы франшизы: production-данные не подключены"
-                data-focus-x="200"
-                data-focus-y="-66"
-                data-focus-scale="1.95"
-              />
-              <path
-                class="partner-map-region"
-                d="M399 129L421 124 468 108 517 122 554 101 595 119 585 207 536 250 480 274 462 218 389 211Z"
-                role="button"
-                tabindex="0"
-                aria-label="Поволжье, выбрать регион"
-                aria-pressed="false"
-                data-region-id="volga"
-                data-region-name="Поволжье"
-                data-points="Демонстрационная точка 01"
-                data-address="Адрес точки: production-данные не подключены"
-                data-zone="Индивидуальная зона обслуживания: production-данные не подключены"
-                data-formats="Доступные форматы франшизы: production-данные не подключены"
-                data-focus-x="-2"
-                data-focus-y="60"
-                data-focus-scale="1.8"
-              />
-              <path
-                class="partner-map-region"
-                d="M480 274L536 250 585 207 642 103 684 125 728 114 722 223 672 278 611 348 565 360 519 343 480 361 438 341Z"
-                role="button"
-                tabindex="0"
-                aria-label="Урал, выбрать регион"
-                aria-pressed="false"
-                data-region-id="ural"
-                data-region-name="Урал"
-                data-points="Демонстрационная точка 01|Демонстрационная точка 02"
-                data-address="Адреса точек: production-данные не подключены"
-                data-zone="Индивидуальные зоны обслуживания: production-данные не подключены"
-                data-formats="Доступные форматы франшизы: production-данные не подключены"
-                data-focus-x="-93"
-                data-focus-y="20"
-                data-focus-scale="1.65"
-              />
-              <path
-                class="partner-map-region"
-                d="M728 114L772 134 814 122 859 144 899 134 918 198 892 252 848 329 823 357 776 345 746 367 701 349 655 367 611 348 672 278 722 223Z"
-                role="button"
-                tabindex="0"
-                aria-label="Сибирь, выбрать регион"
-                aria-pressed="false"
-                data-region-id="siberia"
-                data-region-name="Сибирь"
-                data-points=""
-                data-address="Адрес: production-данные не подключены"
-                data-zone="Индивидуальная зона обслуживания: production-данные не подключены"
-                data-formats="Доступные форматы франшизы: production-данные не подключены"
-                data-focus-x="-252"
-                data-focus-y="-10"
-                data-focus-scale="1.45"
-              />
-              <path
-                class="partner-map-region"
-                d="M899 134L935 156 978 150 1009 178 1061 190 1080 222 1058 247 1071 282 1037 298 1000 289 970 317 921 305 892 337 848 329 892 252 918 198Z"
-                role="button"
-                tabindex="0"
-                aria-label="Дальний Восток, выбрать регион"
-                aria-pressed="false"
-                data-region-id="far-east"
-                data-region-name="Дальний Восток"
-                data-points="Демонстрационная точка 01"
-                data-address="Адрес точки: production-данные не подключены"
-                data-zone="Индивидуальная зона обслуживания: production-данные не подключены"
-                data-formats="Доступные форматы франшизы: production-данные не подключены"
-                data-focus-x="-472"
-                data-focus-y="8"
-                data-focus-scale="1.65"
-              />
-
-              <g class="partner-map-markers" aria-hidden="true">
-                <g transform="translate(174 199)"><circle r="12"/><path d="M-4 0H4M0-4V4"/></g>
-                <g transform="translate(327 186)"><circle r="12"/><path d="M-4 0H4M0-4V4"/></g>
-                <g transform="translate(352 213)"><circle r="12"/><path d="M-4 0H4M0-4V4"/></g>
-                <g transform="translate(501 197)"><circle r="12"/><path d="M-4 0H4M0-4V4"/></g>
-                <g transform="translate(620 240)"><circle r="12"/><path d="M-4 0H4M0-4V4"/></g>
-                <g transform="translate(682 209)"><circle r="12"/><path d="M-4 0H4M0-4V4"/></g>
-                <g transform="translate(975 222)"><circle r="12"/><path d="M-4 0H4M0-4V4"/></g>
-              </g>
+              <g class="partner-map-markers" data-map-marker-layer aria-hidden="true"></g>
             </g>
           </svg>
+          <p class="partner-map-error" data-map-error hidden>
+            Контуры субъектов не загрузились. Вы можете перейти к заявке на франшизу.
+          </p>
           <div class="partner-map-canvas-label">Условная схема · демонстрационные данные · не для навигации</div>
           <p class="partner-map-wheel-hint">Для масштаба колёсиком удерживайте Ctrl или Cmd</p>
           <p class="sr-only" aria-live="polite" data-map-status>Регион не выбран</p>
@@ -263,17 +126,8 @@
 
     <noscript>
       <section class="partner-map-noscript">
-        <h2>Демонстрационные регионы</h2>
-        <p>Условная схема · демонстрационные данные · не для навигации</p>
-        <ul>
-          <li>Северо-Запад — Демонстрационная точка 01</li>
-          <li>Москва и Московская область — Демонстрационная точка 01, Демонстрационная точка 02</li>
-          <li>Поволжье — Демонстрационная точка 01</li>
-          <li>Юг России — в прототипе точки не добавлены</li>
-          <li>Урал — Демонстрационная точка 01, Демонстрационная точка 02</li>
-          <li>Сибирь — в прототипе точки не добавлены</li>
-          <li>Дальний Восток — Демонстрационная точка 01</li>
-        </ul>
+        <h2>Для интерактивной карты нужен JavaScript</h2>
+        <p>Без JavaScript выбор субъектов и масштабирование недоступны. Карта использует только локальные файлы и не передаёт данные внешнему картографическому сервису.</p>
         <p>Адреса, индивидуальные зоны обслуживания и доступные форматы франшизы: production-данные не подключены.</p>
         <a class="btn" href="franchise/apply.html">Получить условия франшизы</a>
       </section>
@@ -281,6 +135,7 @@
   </section>
 </main>
 
+<script src="../assets/russia-regions.js" defer></script>
 <script src="../assets/site.js" defer></script>
 </body>
 </html>

@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { partnerMapModel } = require('../assets/site.js');
+const { partnerMapModel, partnerMapCatalog } = require('../assets/site.js');
+const regionPayload = require('../assets/russia-regions.js');
 
 const prototypeRoot = path.resolve(__dirname, '..');
 
@@ -82,6 +83,28 @@ test('the map page provides the local accessible prototype contract', () => {
   );
 });
 
+test('map page loads local geometry before the shared controller', () => {
+  const html = readPage('partners/map.html');
+  const dataIndex = html.indexOf('../assets/russia-regions.js');
+  const controllerIndex = html.indexOf('../assets/site.js');
+  assert.ok(dataIndex >= 0);
+  assert.ok(controllerIndex > dataIndex);
+  assert.match(html, /data-map-region-layer/);
+  assert.match(html, /data-map-marker-layer/);
+  assert.match(html, /data-map-error/);
+  assert.doesNotMatch(html, /data-focus-(?:x|y|scale)=/);
+  assert.doesNotMatch(
+    html,
+    /data-region-id="(?:northwest|moscow|volga|south|ural|siberia|far-east)"/
+  );
+});
+
+test('catalog and demo points reference real generated IDs', () => {
+  const ids = new Set(regionPayload.regions.map((region) => region.id));
+  assert.equal(partnerMapCatalog.sortRegions(regionPayload.regions).length, 85);
+  partnerMapCatalog.demoRegionIds.forEach((id) => assert.ok(ids.has(id), id));
+});
+
 test('all primary partner map entries point to the new page', () => {
   assert.match(readPage('partners/index.html'), /href="map\.html"/);
 
@@ -102,7 +125,7 @@ test('the map page and shared controller do not add network or storage APIs', ()
   const sources = [
     readPage('partners/map.html'),
     fs.readFileSync(path.join(prototypeRoot, 'assets/site.js'), 'utf8')
-  ].join('\n');
+  ].join('\n').replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '');
 
   [
     /https?:\/\//i,
@@ -118,60 +141,34 @@ test('the map page and shared controller do not add network or storage APIs', ()
   });
 });
 
-test('every demonstration region remains inside the viewport after auto-fit', () => {
-  const html = readPage('partners/map.html');
-  const viewBoxMatch = html.match(
-    /<svg[\s\S]*?data-map-viewport[\s\S]*?viewBox="([^"]+)"/
-  );
-  assert.ok(viewBoxMatch, 'map SVG must declare a viewBox');
-  const [viewX, viewY, viewWidth, viewHeight] = viewBoxMatch[1]
-    .trim()
-    .split(/\s+/)
-    .map(Number);
-  const centerX = viewX + viewWidth / 2;
-  const centerY = viewY + viewHeight / 2;
-  const regionTags = Array.from(
-    html.matchAll(/<path\s+class="partner-map-region"([\s\S]*?)\/>/g),
-    (match) => match[1]
-  );
+test('every generated subject remains inside the viewport after auto-fit', () => {
+  const centerX = 560;
+  const centerY = 260;
 
-  assert.equal(regionTags.length, 7);
-
-  regionTags.forEach((tag) => {
-    const attribute = (name) => {
-      const match = tag.match(new RegExp(`${name}="([^"]*)"`));
-      return match ? match[1] : '';
-    };
-    const coordinates = Array.from(
-      attribute('d').matchAll(/-?\d+(?:\.\d+)?/g),
-      (match) => Number(match[0])
+  regionPayload.regions.forEach((region) => {
+    const state = partnerMapModel.fitRegion(
+      partnerMapModel.createState(),
+      region.focus
     );
-    const xValues = coordinates.filter((value, index) => index % 2 === 0);
-    const yValues = coordinates.filter((value, index) => index % 2 === 1);
-    const scale = Number(attribute('data-focus-scale'));
-    const maxX = viewWidth / 2 * (scale - 1);
-    const maxY = viewHeight / 2 * (scale - 1);
-    const requestedX = Number(attribute('data-focus-x'));
-    const requestedY = Number(attribute('data-focus-y'));
-    const x = Math.max(-maxX, Math.min(maxX, requestedX));
-    const y = Math.max(-maxY, Math.min(maxY, requestedY));
-    const fittedX = (value) => centerX + x + (value - centerX) * scale;
-    const fittedY = (value) => centerY + y + (value - centerY) * scale;
+    const maxX = centerX * Math.max(0, state.scale - 1);
+    const maxY = centerY * Math.max(0, state.scale - 1);
+    const boundedX = Math.max(-maxX, Math.min(maxX, state.x));
+    const boundedY = Math.max(-maxY, Math.min(maxY, state.y));
+    const fittedX = (value) => centerX + boundedX +
+      (value - centerX) * state.scale;
+    const fittedY = (value) => centerY + boundedY +
+      (value - centerY) * state.scale;
     const box = {
-      left: fittedX(Math.min(...xValues)),
-      top: fittedY(Math.min(...yValues)),
-      right: fittedX(Math.max(...xValues)),
-      bottom: fittedY(Math.max(...yValues))
+      left: fittedX(region.bbox[0]),
+      top: fittedY(region.bbox[1]),
+      right: fittedX(region.bbox[2]),
+      bottom: fittedY(region.bbox[3])
     };
-    const regionId = attribute('data-region-id');
 
-    assert.ok(
-      box.left >= viewX &&
-        box.top >= viewY &&
-        box.right <= viewX + viewWidth &&
-        box.bottom <= viewY + viewHeight,
-      `${regionId} auto-fit box must stay inside the viewport: ${JSON.stringify(box)}`
-    );
+    assert.ok(box.left >= -0.01, `${region.id} left edge`);
+    assert.ok(box.top >= -0.01, `${region.id} top edge`);
+    assert.ok(box.right <= 1120.01, `${region.id} right edge`);
+    assert.ok(box.bottom <= 520.01, `${region.id} bottom edge`);
   });
 });
 
