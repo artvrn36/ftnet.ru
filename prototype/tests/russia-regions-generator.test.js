@@ -151,3 +151,36 @@ test('projection metadata declares latitude origin zero', () => {
   const payload = buildRegionDataset(fixture, { sourceVersion: 'test' });
   assert.equal(payload.meta.projection.latitudeOrigin, 0);
 });
+
+test('generator retains a valid fitted ring when simplification creates a crossing', () => {
+  const feature = (id, name, coordinates) => ({
+    type: 'Feature',
+    properties: { adm0_a3: 'RUS', iso_3166_2: id, name_ru: name },
+    geometry: { type: 'Polygon', coordinates: [coordinates] }
+  });
+  const extentAnchor = (id, name, coordinate) => feature(id, name, [
+    coordinate,
+    [coordinate[0] + 0.01, coordinate[1]],
+    [coordinate[0], coordinate[1] + 0.01],
+    coordinate
+  ]);
+  const collection = {
+    type: 'FeatureCollection',
+    features: [
+      feature('RU-NEN', 'Ненецкий автономный округ', [
+        [44.214163, 66.408149],
+        [64.941091, 69.219957],
+        [65.037914, 69.27105],
+        [64.911638, 69.180139],
+        [64.774165, 69.137537],
+        [44.214163, 66.408149]
+      ]),
+      extentAnchor('UA-40', 'Севастополь', [33.645356, 44.425116]),
+      extentAnchor('RU-KAM', 'Камчатский край', [168.110362, 54.503485]),
+      extentAnchor('RU-PRI', 'Приморский край', [130.699962, 42.295111]),
+      extentAnchor('RU-MUR', 'Мурманская область', [36.593598, 80.158759])
+    ]
+  };
+
+  assert.doesNotThrow(() => buildRegionDataset(collection));
+});

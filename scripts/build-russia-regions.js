@@ -270,7 +270,12 @@ function buildRegionDataset(featureCollection, options = {}) {
         VIEWBOX.height - offsetY - (point[1] - minRawY) * fitScale
       ]);
       const simplified = simplifyRing(fitted);
-      const selected = uniqueVertices(simplified) < 3 ? fitted : simplified;
+      let selected = uniqueVertices(simplified) < 3 ? fitted : simplified;
+      try {
+        assertValidRing(selected, region.id);
+      } catch (error) {
+        selected = fitted;
+      }
       assertValidRing(selected, region.id);
       return selected.map((point) => [round2(point[0]), round2(point[1])]);
     });
@@ -355,7 +360,7 @@ function runCli(argv) {
   const input = fs.readFileSync(inputPath);
   const sourceSha256 = crypto.createHash('sha256').update(input).digest('hex');
   const payload = buildRegionDataset(JSON.parse(input.toString('utf8')), {
-    source: 'Natural Earth Admin-1',
+    source: 'Natural Earth',
     sourceVersion: '5.1.1',
     sourceSha256
   });
