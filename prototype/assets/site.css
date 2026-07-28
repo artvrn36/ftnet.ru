@@ -366,23 +366,34 @@ table.rate tr.alert td{background:rgba(210,22,22,.06)}
   filter:url("#map-shadow")
 }
 .partner-map-region{
-  fill:#676763;stroke:#292a28;stroke-width:3;vector-effect:non-scaling-stroke;
-  cursor:pointer;transition:fill .18s var(--ease),stroke .18s var(--ease),stroke-width .18s var(--ease)
+  fill:#62625f;stroke:#292a28;stroke-width:1;vector-effect:non-scaling-stroke;
+  paint-order:stroke fill;cursor:pointer;
+  transition:fill .18s var(--ease),stroke .18s var(--ease),stroke-width .18s var(--ease)
 }
 .partner-map-region:hover,.partner-map-region:focus-visible{
-  fill:#7a7974;stroke:var(--paper);stroke-width:3;outline:none
+  fill:#7a7974;stroke:var(--paper);stroke-width:2;outline:none
 }
 .partner-map-region.is-selected{
-  fill:#77736e;stroke:var(--red);stroke-width:6
+  fill:#77736e;stroke:var(--red);stroke-width:4
 }
 .partner-map-highways{fill:none;stroke:rgba(240,240,240,.33);stroke-width:2;
   stroke-dasharray:7 9;pointer-events:none;vector-effect:non-scaling-stroke}
 .partner-map-markers{pointer-events:none}
 .partner-map-markers circle{
-  fill:#292a28;stroke:var(--paper);stroke-width:2;vector-effect:non-scaling-stroke
+  fill:#292a28;stroke:var(--paper);stroke-width:1.5;vector-effect:non-scaling-stroke
 }
 .partner-map-markers path{
   fill:none;stroke:var(--paper);stroke-width:2;vector-effect:non-scaling-stroke
+}
+.partner-map-markers text{
+  fill:var(--paper);font-family:var(--mono);font-size:9px;
+  text-anchor:middle;dominant-baseline:central
+}
+.partner-map-error{
+  position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:min(420px,calc(100% - 32px));padding:18px;
+  background:var(--paper);border-left:4px solid var(--red);
+  color:var(--ink);font-weight:700;text-align:center
 }
 .partner-map-canvas-label{
   position:absolute;left:16px;bottom:16px;max-width:420px;padding:8px 10px;

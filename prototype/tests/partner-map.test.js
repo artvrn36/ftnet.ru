@@ -268,6 +268,16 @@ test('the light map panel has visible focus and accessible close dimensions', ()
   );
 });
 
+test('real subject contours keep visible focus, selection and reduced motion', () => {
+  const css = fs.readFileSync(path.join(prototypeRoot, 'assets/site.css'), 'utf8');
+
+  assert.match(css, /\.partner-map-region\{[^}]*stroke-width:1/);
+  assert.match(css, /\.partner-map-region:hover,.partner-map-region:focus-visible\{[^}]*stroke-width:2/);
+  assert.match(css, /\.partner-map-region\.is-selected\{[^}]*stroke-width:4/);
+  assert.match(css, /\.partner-map-error\{/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)[\s\S]*\.partner-map-region/);
+});
+
 test('the map page keeps the shared font tokens and local fallbacks', () => {
   const css = fs.readFileSync(path.join(prototypeRoot, 'assets/site.css'), 'utf8');
 
