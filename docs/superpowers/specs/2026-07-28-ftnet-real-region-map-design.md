@@ -90,7 +90,7 @@ Natural Earth публикует векторные данные как public d
 ```js
 {
   id: "RU-MOS",
-  name: "Московская область",
+  name: "Москва",
   path: "M…Z",
   bbox: [minX, minY, maxX, maxY],
   focus: { x, y, scale }
