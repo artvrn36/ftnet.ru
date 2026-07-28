@@ -2,17 +2,36 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const {
   buildRegionDataset,
-  renderAsset
+  DEFAULT_CLI_CONSTRAINTS,
+  renderAsset,
+  runCli
 } = require('../../scripts/build-russia-regions.js');
 
-const fixture = JSON.parse(fs.readFileSync(
-  path.join(__dirname, 'fixtures/natural-earth-russia-sample.geojson'),
-  'utf8'
-));
+const fixturePath = path.join(
+  __dirname,
+  'fixtures/natural-earth-russia-sample.geojson'
+);
+const fixtureBytes = fs.readFileSync(fixturePath);
+const fixture = JSON.parse(fixtureBytes.toString('utf8'));
+const fixtureSha256 = crypto.createHash('sha256').update(fixtureBytes).digest('hex');
+
+function createCliFixture(testContext, outputContents) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ftnet-regions-cli-'));
+  const inputPath = path.join(directory, 'source.geojson');
+  const outputPath = path.join(directory, 'output.js');
+  fs.writeFileSync(inputPath, fixtureBytes);
+  if (outputContents !== undefined) {
+    fs.writeFileSync(outputPath, outputContents, 'utf8');
+  }
+  testContext.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  return { inputPath, outputPath };
+}
 
 function orientation(a, b, c) {
   const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -102,6 +121,75 @@ test('serialization is byte-for-byte deterministic', () => {
     buildRegionDataset(fixture, { sourceVersion: 'test', sourceSha256: 'abc' })
   );
   assert.equal(first, second);
+});
+
+test('CLI production constraints remain pinned and immutable', () => {
+  assert.equal(Object.isFrozen(DEFAULT_CLI_CONSTRAINTS), true);
+  assert.deepEqual(DEFAULT_CLI_CONSTRAINTS, {
+    expectedSourceSha256:
+      '22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5',
+    expectedRegionCount: 85,
+    maxGeneratedBytes: 512000
+  });
+});
+
+test('CLI refuses a wrong source hash without creating or replacing output', (t) => {
+  [undefined, 'preserve existing output'].forEach((outputContents) => {
+    const { inputPath, outputPath } = createCliFixture(t, outputContents);
+    assert.throws(
+      () => runCli([inputPath, outputPath]),
+      /SHA-256.*expected 22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5/
+    );
+
+    if (outputContents === undefined) {
+      assert.equal(fs.existsSync(outputPath), false);
+    } else {
+      assert.equal(fs.readFileSync(outputPath, 'utf8'), outputContents);
+    }
+  });
+});
+
+test('CLI refuses an unexpected region count before writing output', (t) => {
+  const sentinel = 'preserve count output';
+  const { inputPath, outputPath } = createCliFixture(t, sentinel);
+
+  assert.throws(
+    () => runCli([inputPath, outputPath], {
+      expectedSourceSha256: fixtureSha256,
+      expectedRegionCount: 4,
+      maxGeneratedBytes: 512000
+    }),
+    /region count.*expected 4.*received 3/i
+  );
+  assert.equal(fs.readFileSync(outputPath, 'utf8'), sentinel);
+});
+
+test('CLI refuses an asset over its byte budget before writing output', (t) => {
+  const sentinel = 'preserve budget output';
+  const { inputPath, outputPath } = createCliFixture(t, sentinel);
+
+  assert.throws(
+    () => runCli([inputPath, outputPath], {
+      expectedSourceSha256: fixtureSha256,
+      expectedRegionCount: 3,
+      maxGeneratedBytes: 1
+    }),
+    /byte budget.*maximum 1/i
+  );
+  assert.equal(fs.readFileSync(outputPath, 'utf8'), sentinel);
+});
+
+test('CLI writes only after all injected fixture constraints pass', (t) => {
+  const { inputPath, outputPath } = createCliFixture(t);
+
+  runCli([inputPath, outputPath], {
+    expectedSourceSha256: fixtureSha256,
+    expectedRegionCount: 3,
+    maxGeneratedBytes: 512000
+  });
+
+  assert.equal(fs.existsSync(outputPath), true);
+  assert.match(fs.readFileSync(outputPath, 'utf8'), /FTPartnerMapRegions/);
 });
 
 test('missing IDs, Russian names and unsupported geometry fail generation', () => {

@@ -66,17 +66,34 @@ var partnerMapModel = {
 };
 
 var partnerMapDemoData = Object.freeze({
-  'RU-SPE': { points: ['Демонстрационная точка 01'] },
+  'RU-SPE': {
+    points: ['Демонстрационная точка 01'],
+    anchor: { x: 268.82, y: 114.32 }
+  },
   'RU-MOW': {
-    points: ['Демонстрационная точка 01', 'Демонстрационная точка 02']
+    points: ['Демонстрационная точка 01', 'Демонстрационная точка 02'],
+    anchor: { x: 250.03, y: 186.38 }
   },
-  'RU-KDA': { points: ['Демонстрационная точка 01'] },
-  'RU-TA': { points: ['Демонстрационная точка 01'] },
+  'RU-KDA': {
+    points: ['Демонстрационная точка 01'],
+    anchor: { x: 162.23, y: 254.27 }
+  },
+  'RU-TA': {
+    points: ['Демонстрационная точка 01'],
+    anchor: { x: 300, y: 243.07 }
+  },
   'RU-SVE': {
-    points: ['Демонстрационная точка 01', 'Демонстрационная точка 02']
+    points: ['Демонстрационная точка 01', 'Демонстрационная точка 02'],
+    anchor: { x: 379.66, y: 271.34 }
   },
-  'RU-NVS': { points: ['Демонстрационная точка 01'] },
-  'RU-PRI': { points: ['Демонстрационная точка 01'] }
+  'RU-NVS': {
+    points: ['Демонстрационная точка 01'],
+    anchor: { x: 456.19, y: 353.54 }
+  },
+  'RU-PRI': {
+    points: ['Демонстрационная точка 01'],
+    anchor: { x: 871.92, y: 443.7 }
+  }
 });
 
 var partnerMapCatalog = {
@@ -102,10 +119,9 @@ var partnerMapCatalog = {
     return partnerMapDemoData[regionId] || { points: [] };
   },
   markerAnchor: function (region) {
-    return {
-      x: (region.bbox[0] + region.bbox[2]) / 2,
-      y: (region.bbox[1] + region.bbox[3]) / 2
-    };
+    var demo = region && partnerMapDemoData[region.id];
+    if (!demo || !demo.anchor) return null;
+    return { x: demo.anchor.x, y: demo.anchor.y };
   }
 };
 

@@ -13,6 +13,52 @@ function readPage(relativePath) {
   return fs.readFileSync(path.join(prototypeRoot, relativePath), 'utf8');
 }
 
+function parsePathRings(pathData) {
+  return Array.from(pathData.matchAll(/M([^Z]+)Z/g), (match) => {
+    const values = match[1].match(/-?\d+(?:\.\d+)?/g).map(Number);
+    return Array.from({ length: values.length / 2 }, (_, index) => [
+      values[index * 2],
+      values[index * 2 + 1]
+    ]);
+  });
+}
+
+function pointOnSegment(point, start, end) {
+  const cross = (point[0] - start[0]) * (end[1] - start[1]) -
+    (point[1] - start[1]) * (end[0] - start[0]);
+  if (Math.abs(cross) > 1e-9) return false;
+  return point[0] >= Math.min(start[0], end[0]) - 1e-9 &&
+    point[0] <= Math.max(start[0], end[0]) + 1e-9 &&
+    point[1] >= Math.min(start[1], end[1]) - 1e-9 &&
+    point[1] <= Math.max(start[1], end[1]) + 1e-9;
+}
+
+function pointStrictlyInsideEvenOddPath(point, pathData) {
+  const rings = parsePathRings(pathData);
+  let inside = false;
+
+  for (const ring of rings) {
+    for (let current = 0, previous = ring.length - 1;
+      current < ring.length;
+      previous = current, current += 1) {
+      const start = ring[previous];
+      const end = ring[current];
+      if (pointOnSegment(point, start, end)) return false;
+      if (
+        (end[1] > point[1]) !== (start[1] > point[1]) &&
+        point[0] < (
+          (start[0] - end[0]) * (point[1] - end[1]) /
+          (start[1] - end[1]) + end[0]
+        )
+      ) {
+        inside = !inside;
+      }
+    }
+  }
+
+  return inside;
+}
+
 test('zoom clamps the map scale between 1 and 4', () => {
   const state = partnerMapModel.createState();
   assert.equal(partnerMapModel.zoom(state, 20).scale, 4);
@@ -104,6 +150,27 @@ test('catalog and demo points reference real generated IDs', () => {
   const ids = new Set(regionPayload.regions.map((region) => region.id));
   assert.equal(partnerMapCatalog.sortRegions(regionPayload.regions).length, 85);
   partnerMapCatalog.demoRegionIds.forEach((id) => assert.ok(ids.has(id), id));
+});
+
+test('every demo marker anchor is strictly inside its real subject path', () => {
+  partnerMapCatalog.demoRegionIds.forEach((id) => {
+    const region = regionPayload.regions.find((item) => item.id === id);
+    const anchor = partnerMapCatalog.markerAnchor(region);
+
+    assert.ok(anchor, `${id} must have an explicit demo anchor`);
+    assert.ok(Number.isFinite(anchor.x), `${id} anchor x must be finite`);
+    assert.ok(Number.isFinite(anchor.y), `${id} anchor y must be finite`);
+    assert.ok(
+      pointStrictlyInsideEvenOddPath([anchor.x, anchor.y], region.path),
+      `${id} marker must be strictly inside its path`
+    );
+  });
+
+  assert.equal(
+    partnerMapCatalog.markerAnchor({ id: 'RU-XXX', bbox: [0, 0, 2, 2] }),
+    null,
+    'non-demo records must not silently fall back to their bbox center'
+  );
 });
 
 test('catalog validates the generated metadata and record count together', () => {
