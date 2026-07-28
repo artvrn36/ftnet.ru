@@ -51,6 +51,11 @@ var partnerMapModel = {
   resetViewport: function (state) {
     return Object.assign({}, state, { scale: 1, x: 0, y: 0 });
   },
+  shouldAlignStage: function (viewportWidth) {
+    return Number.isFinite(viewportWidth) &&
+      viewportWidth > 0 &&
+      viewportWidth <= 980;
+  },
   selectRegion: function (state, regionId) {
     return Object.assign({}, state, {
       selectedRegionId: regionId,
@@ -150,6 +155,7 @@ if (typeof module !== 'undefined' && module.exports) {
     var root = document.querySelector('[data-partner-map]');
     if (!root) return;
 
+    var stage = root.querySelector('.partner-map-stage');
     var viewport = root.querySelector('[data-map-viewport]');
     var layer = root.querySelector('[data-map-layer]');
     var select = root.querySelector('[data-region-select]');
@@ -333,6 +339,23 @@ if (typeof module !== 'undefined' && module.exports) {
       state = bounded(partnerMapModel.fitRegion(state, definition.focus));
       render();
       panelTitle.focus({ preventScroll: true });
+
+      if (stage && partnerMapModel.shouldAlignStage(window.innerWidth)) {
+        window.requestAnimationFrame(function () {
+          if (!state.panelOpen) return;
+
+          var navigation = document.querySelector('nav');
+          var navigationHeight = navigation
+            ? navigation.getBoundingClientRect().height
+            : 0;
+          var targetTop = (window.scrollY || window.pageYOffset || 0) +
+            stage.getBoundingClientRect().top -
+            navigationHeight -
+            8;
+
+          window.scrollTo({ top: Math.max(0, targetTop), behavior: 'auto' });
+        });
+      }
     }
 
     function closePanel() {

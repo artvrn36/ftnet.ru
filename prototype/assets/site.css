@@ -470,10 +470,17 @@ table.rate tr.alert td{background:rgba(210,22,22,.06)}
   .partner-map-shell{padding:24px;min-height:0}
   .partner-map-intro{align-items:flex-start;flex-direction:column;gap:18px}
   .partner-map-disclaimer{max-width:none}
+  .partner-map-shell.has-selection{padding-bottom:calc(72svh + 24px)}
   .partner-map-shell.has-selection .partner-map-layout,
   .partner-map-layout{grid-template-columns:1fr}
   .partner-map-stage{grid-template-rows:auto minmax(360px,54svh)}
-  .partner-map-panel{max-height:440px;border-top:4px solid var(--red)}
+  .partner-map-panel{
+    position:fixed;left:24px;right:24px;bottom:0;z-index:40;width:auto;
+    max-height:min(72svh,620px,calc(100svh - 320px));
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+    overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);
+    border-top:4px solid var(--red);box-shadow:0 -24px 60px rgba(0,0,0,.34)
+  }
 }
 @media (max-width:560px){
   .wrap,.nav-in{padding-left:20px;padding-right:20px}
@@ -491,7 +498,10 @@ table.rate tr.alert td{background:rgba(210,22,22,.06)}
   .partner-map-viewport{min-height:390px}
   .partner-map-canvas-label{right:12px;left:12px;bottom:12px;max-width:none}
   .partner-map-wheel-hint{display:none}
-  .partner-map-panel{padding:22px 18px;max-height:420px}
+  .partner-map-panel{
+    left:14px;right:14px;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom))
+  }
 }
 
 /* ---- 24. Reduced motion (style.md §7) --------------------------------- */

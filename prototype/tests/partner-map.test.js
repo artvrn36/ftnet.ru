@@ -78,6 +78,13 @@ test('selecting and closing a region updates the visible panel state', () => {
   assert.equal(closed.panelOpen, false);
 });
 
+test('only compact viewports align the map stage when a region opens', () => {
+  assert.equal(partnerMapModel.shouldAlignStage(390), true);
+  assert.equal(partnerMapModel.shouldAlignStage(980), true);
+  assert.equal(partnerMapModel.shouldAlignStage(981), false);
+  assert.equal(partnerMapModel.shouldAlignStage(1440), false);
+});
+
 test('panning preserves scale and shifts the viewport', () => {
   const state = partnerMapModel.zoom(partnerMapModel.createState(), 2);
   const moved = partnerMapModel.pan(state, 24, -16);
@@ -332,6 +339,44 @@ test('the light map panel has visible focus and accessible close dimensions', ()
   assert.match(
     css,
     /\.partner-map-panel-head button\s*\{[^}]*min-width:44px;[^}]*min-height:44px/
+  );
+});
+
+test('compact map keeps the selected region in a fixed non-modal bottom sheet', () => {
+  const css = fs.readFileSync(path.join(prototypeRoot, 'assets/site.css'), 'utf8');
+  const html = readPage('partners/map.html');
+  const controller = fs.readFileSync(
+    path.join(prototypeRoot, 'assets/site.js'),
+    'utf8'
+  );
+  const compactMedia = css.match(
+    /@media \(max-width:980px\)\{([\s\S]*?)\n\}/
+  );
+  const desktopPanel = css.match(/\.partner-map-panel\{([^}]*)\}/);
+
+  assert.ok(compactMedia, 'compact map breakpoint must exist');
+  assert.ok(desktopPanel, 'desktop map panel styles must exist');
+  assert.match(
+    compactMedia[1],
+    /\.partner-map-panel\{[^}]*position:fixed;[^}]*max-height:min\(72svh,620px,calc\(100svh - 320px\)\)/
+  );
+  assert.match(
+    compactMedia[1],
+    /\.partner-map-panel\{[^}]*z-index:40;[^}]*overflow-y:auto/
+  );
+  assert.match(
+    compactMedia[1],
+    /\.partner-map-shell\.has-selection\{padding-bottom:calc\(72svh \+ 24px\)\}/
+  );
+  assert.doesNotMatch(
+    desktopPanel[1],
+    /position:fixed/,
+    'desktop panel must remain in the map grid'
+  );
+  assert.doesNotMatch(html, /aria-modal=|role=["']dialog["']/);
+  assert.match(
+    controller,
+    /partnerMapModel\.shouldAlignStage\(window\.innerWidth\)[\s\S]*?window\.scrollTo/
   );
 });
 
