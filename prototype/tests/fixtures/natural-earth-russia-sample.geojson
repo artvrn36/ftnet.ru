@@ -1,0 +1,78 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "adm0_a3": "RUS",
+        "iso_3166_2": "RU-AL",
+        "name_ru": "Республика Алтай",
+        "note": null,
+        "ne_id": 1
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[84, 49], [90, 49], [90, 53], [84, 53], [84, 49]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "adm0_a3": "RUS",
+        "iso_3166_2": "RU-ALT",
+        "name_ru": "Республика Алтай",
+        "note": null,
+        "ne_id": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[78, 50], [87, 50], [87, 55], [78, 55], [78, 50]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "adm0_a3": "RUS",
+        "iso_3166_2": "RU-SAK",
+        "name_ru": "Сахалинская область",
+        "note": null,
+        "ne_id": 3
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [[[142, 46], [145, 46], [145, 54], [142, 54], [142, 46]]],
+          [[[179, 65], [-179, 65], [-179, 67], [179, 67], [179, 65]]]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "adm0_a3": "RUS",
+        "iso_3166_2": "RU-X01~",
+        "name_ru": null,
+        "note": "RUS-99 (Russia minor island)",
+        "ne_id": 4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[67, 68], [68, 68], [68, 69], [67, 69], [67, 68]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "adm0_a3": "KAZ",
+        "iso_3166_2": "KZ-ALM",
+        "name_ru": "Алматинская область",
+        "note": null,
+        "ne_id": 5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[75, 42], [80, 42], [80, 46], [75, 46], [75, 42]]]
+      }
+    }
+  ]
+}

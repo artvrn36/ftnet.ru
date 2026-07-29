@@ -1,6 +1,6 @@
 # Архитектура FTNET Prototype
 
-Дата актуализации: 2026-07-27.
+Дата актуализации: 2026-07-28.
 
 ## Назначение системы
 
@@ -22,6 +22,10 @@ production-конфигурация не определены.
   `prototype/assets/site.css`;
 - один общий vanilla JavaScript:
   `prototype/assets/site.js`;
+- локальный сгенерированный набор геометрии:
+  `prototype/assets/russia-regions.js`;
+- dependency-free Node-генератор:
+  `scripts/build-russia-regions.js`;
 - Google Fonts: Oswald, Golos Text, JetBrains Mono;
 - прямой просмотр через `file://`.
 
@@ -36,7 +40,10 @@ API, CMS, ORM, база данных, контейнеризация и CI/CD.
 - `prototype/_preview.html` — карта для просмотра всех страниц;
 - `prototype/assets/site.css` — дизайн-токены, компоненты, адаптивные правила,
   анимации и стили форм;
-- `prototype/assets/site.js` — мобильное меню и reveal/stagger-анимации;
+- `prototype/assets/site.js` — мобильное меню, интерактивная карта и
+  reveal/stagger-анимации;
+- `prototype/assets/russia-regions.js` — 85 локальных контуров субъектов и
+  метаданные генерации;
 - `prototype/about.html`, `projects.html`, `career.html`, `contacts.html` —
   текущие общие страницы.
 
@@ -112,8 +119,32 @@ shell как каноническую копию. Отдельная локал�
 
 - нет `fetch`, XHR, WebSocket или клиентского хранилища;
 - формы блокируются через `onsubmit="return false"`;
-- панели, карты, цены, кейсы и показатели являются статической разметкой;
+- геометрия карты читается из локального `russia-regions.js`, а SVG-контуры,
+  список, маркеры и панель создаются `site.js`;
+- панели, цены, кейсы и показатели являются статической разметкой;
 - неизвестные факты преимущественно отмечены `data-placeholder` и/или `.ph`.
+
+### Поток геометрии карты
+
+```text
+temporary Natural Earth GeoJSON
+    → scripts/build-russia-regions.js
+    → prototype/assets/russia-regions.js
+    → site.js
+    → local SVG paths, select, markers and panel
+```
+
+Исходник — Natural Earth Admin-1 `5.1.1` с SHA-256
+`22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5`.
+GeoJSON используется только во временном каталоге и не входит в репозиторий
+или runtime. Генератор фильтрует объекты `adm0_a3 === "RUS"`, исключает
+`RU-X01~`, исправляет только название `RU-ALT`, сохраняет исходные `UA-40` и
+`UA-43`, проецирует и упрощает геометрию с допуском `0.15`. Текущий
+детерминированный asset содержит 85 субъектов и занимает `412217` байт.
+
+Геометрия отделена от нейтральных демонстрационных партнёрских данных.
+Runtime-провайдер, тайлы, GIS API, backend и сетевое обновление карты
+отсутствуют.
 
 ## API
 
@@ -139,7 +170,7 @@ API отсутствует. Нет маршрутов, контроллеров,
 
 Tilda является планируемой целевой платформой по документации, но интеграции,
 API-конфигурации и подтверждённого процесса переноса нет. Формы, CRM, email,
-аналитика, карты и иные внешние сервисы отсутствуют.
+аналитика и внешние картографические сервисы отсутствуют.
 
 ## Известные архитектурные ограничения
 
@@ -154,12 +185,17 @@ API-конфигурации и подтверждённого процесса 
 - без `IntersectionObserver` нет graceful fallback для reveal-блоков;
 - production URL, redirects, SEO-метаданные, hosting и security headers не
   определены;
+- территориальное представление следует de facto-версии Natural Earth и не
+  является юридически официальным;
+- малые субъекты доступны через список, но точность pointer-попадания требует
+  проверки на целевых устройствах;
 - визуальный, cross-browser, responsive и accessibility QA не автоматизирован.
 
 ## Источники архитектурных требований
 
 - `docs/superpowers/specs/2026-07-25-ftnet-redesign-design.md`;
 - `docs/superpowers/plans/2026-07-25-ftnet-redesign-build.md`;
+- `docs/superpowers/specs/2026-07-28-ftnet-real-region-map-design.md`;
 - `style.md`;
 - `prototype/README.md`;
 - фактические файлы в `prototype/`.

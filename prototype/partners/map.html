@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта партнёров — FTNET</title>
+<meta name="description" content="Интерактивный прототип карты партнёрской сети FTNET с демонстрационными регионами и точками.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="../index.html"><span class="mark"><span>FT</span></span> FTNET</a>
+    <ul class="nav-links" id="primary-navigation">
+      <li><a href="index.html" aria-current="page">Партнёрам</a></li>
+      <li><a href="../fleet/index.html">Транспортным компаниям</a></li>
+      <li><span class="sep"></span></li>
+      <li><a href="../about.html">О компании</a></li>
+      <li><a href="../contacts.html">Контакты</a></li>
+    </ul>
+    <div class="nav-cta">
+      <span class="nav-phone">Навигатор партнёра</span>
+      <button class="nav-toggle" type="button" aria-label="Меню" aria-controls="primary-navigation" aria-expanded="false">Меню</button>
+    </div>
+  </div>
+</nav>
+
+<main class="partner-map-page">
+  <section class="partner-map-shell" data-partner-map>
+    <header class="partner-map-intro">
+      <div>
+        <div class="crumbs"><a href="../index.html">FTNET</a> / <a href="index.html">Партнёрам</a> / Карта</div>
+        <span class="tag"><span class="num">MAP</span> / Навигатор партнёра</span>
+        <h1>Карта партнёров</h1>
+        <p>Выберите субъект России на карте или в списке. Масштабируйте кнопками, перемещайте карту мышью или стрелками.</p>
+      </div>
+      <div class="partner-map-disclaimer" role="note">
+        Условная схема · демонстрационные данные · не для навигации
+      </div>
+    </header>
+
+    <div class="partner-map-layout">
+      <div class="partner-map-stage">
+        <div class="partner-map-toolbar" aria-label="Управление картой">
+          <div class="partner-map-zoom">
+            <button type="button" data-map-zoom="1.25" aria-label="Увеличить карту">+</button>
+            <button type="button" data-map-zoom="0.8" aria-label="Уменьшить карту">−</button>
+          </div>
+          <button class="partner-map-reset" type="button" data-map-reset>Показать всю Россию</button>
+          <label class="partner-map-select">
+            <span>Регион списком</span>
+            <select data-region-select>
+              <option value="">Выберите регион</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="partner-map-canvas">
+          <svg
+            class="partner-map-viewport"
+            data-map-viewport
+            viewBox="0 0 1120 520"
+            role="group"
+            aria-label="Интерактивная контурная карта субъектов России"
+            tabindex="0"
+          >
+            <defs>
+              <pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <path d="M 32 0 L 0 0 0 32" class="partner-map-grid-line"/>
+              </pattern>
+            </defs>
+            <rect width="1120" height="520" fill="url(#map-grid)"/>
+
+            <g data-map-layer>
+              <g data-map-region-layer></g>
+              <g class="partner-map-highways" aria-hidden="true">
+                <path d="M84 231C192 210 286 216 393 232S589 257 716 241 932 213 1046 232"/>
+                <path d="M166 193C257 246 347 263 452 266S650 249 793 292 945 288 1027 255"/>
+                <path d="M259 143C350 191 425 213 536 207S732 168 851 192 975 225 1058 219"/>
+              </g>
+              <g class="partner-map-markers" data-map-marker-layer aria-hidden="true"></g>
+            </g>
+          </svg>
+          <p class="partner-map-error" data-map-error hidden>
+            Контуры субъектов не загрузились. Вы можете перейти к заявке на франшизу.
+          </p>
+          <div class="partner-map-canvas-label">Условная схема · демонстрационные данные · не для навигации</div>
+          <p class="partner-map-wheel-hint">Для масштаба колёсиком удерживайте Ctrl или Cmd</p>
+          <p class="sr-only" aria-live="polite" data-map-status>Регион не выбран</p>
+        </div>
+      </div>
+
+      <aside class="partner-map-panel" data-map-panel hidden aria-labelledby="partner-map-panel-title">
+        <div class="partner-map-panel-head">
+          <span>Выбранный регион</span>
+          <button type="button" data-map-close aria-label="Закрыть информацию о регионе">Закрыть ×</button>
+        </div>
+        <h2 id="partner-map-panel-title" data-map-panel-title tabindex="-1">Регион</h2>
+        <p class="partner-map-panel-note" data-map-panel-lead>Условная схема · демонстрационные данные · не для навигации</p>
+
+        <section>
+          <h3>Партнёрские точки</h3>
+          <ul class="partner-map-point-list" data-map-panel-points></ul>
+        </section>
+        <dl class="partner-map-data">
+          <div>
+            <dt>Адрес</dt>
+            <dd data-map-panel-address>Production-данные не подключены</dd>
+          </div>
+          <div>
+            <dt>Зона обслуживания</dt>
+            <dd data-map-panel-zone>Production-данные не подключены</dd>
+          </div>
+          <div>
+            <dt>Форматы франшизы</dt>
+            <dd data-map-panel-formats>Production-данные не подключены</dd>
+          </div>
+        </dl>
+        <a class="btn big" href="franchise/apply.html">Получить условия франшизы <span class="arrow">→</span></a>
+      </aside>
+    </div>
+
+    <noscript>
+      <section class="partner-map-noscript">
+        <h2>Для интерактивной карты нужен JavaScript</h2>
+        <p>Без JavaScript выбор субъектов и масштабирование недоступны. Карта использует только локальные файлы и не передаёт данные внешнему картографическому сервису.</p>
+        <p>Адреса, индивидуальные зоны обслуживания и доступные форматы франшизы: production-данные не подключены.</p>
+        <a class="btn" href="franchise/apply.html">Получить условия франшизы</a>
+      </section>
+    </noscript>
+  </section>
+</main>
+
+<script src="../assets/russia-regions.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

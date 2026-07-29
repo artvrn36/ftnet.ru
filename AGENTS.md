@@ -32,6 +32,8 @@ production-приложение и не экспорт существующег�
 - Один общий hand-written CSS-файл: `prototype/assets/site.css`.
 - Vanilla JavaScript без модулей и фреймворка:
   `prototype/assets/site.js`.
+- Dependency-free Node-генератор `scripts/build-russia-regions.js` и
+  сгенерированный локальный asset `prototype/assets/russia-regions.js`.
 - Внешние шрифты Google Fonts: Oswald, Golos Text и JetBrains Mono.
 - В текущей документации Tilda указана как предполагаемая платформа следующего
   этапа; окончательный способ переноса ещё не подтверждён в репозитории.
@@ -46,6 +48,8 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
 ├── AGENTS.md
 ├── PROJECT_STATUS.md               # указатель на канонический статус
 ├── README.md
+├── scripts/
+│   └── build-russia-regions.js
 ├── style.md
 ├── docs/
 │   ├── ARCHITECTURE.md
@@ -59,11 +63,13 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
     ├── _preview.html
     ├── index.html
     ├── assets/
+    │   ├── russia-regions.js
     │   ├── site.css
     │   └── site.js
     ├── partners/
     │   ├── index.html
     │   ├── apply.html
+    │   ├── map.html
     │   ├── distribution/index.html
     │   └── franchise/
     │       ├── index.html
@@ -81,6 +87,10 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
     │   ├── pricing.html
     │   ├── cases.html
     │   └── demo.html
+    ├── tests/
+    │   ├── partner-map.test.js
+    │   ├── russia-regions-data.test.js
+    │   └── russia-regions-generator.test.js
     ├── about.html
     ├── projects.html
     ├── career.html
@@ -107,10 +117,27 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
 `site.js` реализует только интерфейсное поведение:
 
 - переключение мобильного меню через класс `.open`;
+- локальную интерактивную карту партнёров: pure state-model, выбор региона,
+  масштабирование и перемещение;
 - reveal-анимации через `IntersectionObserver` и класс `.in`;
 - stagger-анимацию hero после загрузки;
 - немедленное отображение анимируемых блоков при
   `prefers-reduced-motion: reduce`.
+
+Геометрия карты создаётся односторонним локальным процессом:
+
+```text
+temporary Natural Earth GeoJSON
+    → scripts/build-russia-regions.js
+    → prototype/assets/russia-regions.js
+    → site.js
+    → local SVG paths, select, markers and panel
+```
+
+Текущий asset зафиксирован на Natural Earth `5.1.1`, SHA-256
+`22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5`,
+85 субъектах и допуске Douglas–Peucker `0.15`; его размер `412217` байт.
+Полный GeoJSON не хранится в репозитории и не является runtime-зависимостью.
 
 Сетевых запросов, хранилища состояния и передачи пользовательских данных нет.
 Четыре формы (`partners/apply`, `partners/franchise/apply`, `fleet/demo`,
@@ -140,10 +167,22 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
 `prototype/index.html` в браузере. Относительные ссылки рассчитаны на
 `file://`.
 
-Документированных команд dev-server, сборки, тестирования и линтинга нет.
-Конфигурации и зависимости для таких команд также отсутствуют. Не указывайте
-`npm`, `make`, Docker или другие команды как поддерживаемые, пока они фактически
-не добавлены в репозиторий.
+Для обновления карты требуется отдельно скачать совпадающий исходный GeoJSON и
+проверить его SHA-256. `russia-regions.js` вручную не редактируется:
+
+```bash
+node scripts/build-russia-regions.js \
+  /tmp/ftnet-natural-earth/ne_10m_admin_1_states_provinces.geojson \
+  prototype/assets/russia-regions.js
+node --test prototype/tests/*.test.js
+node --check scripts/build-russia-regions.js
+node --check prototype/assets/russia-regions.js
+node --check prototype/assets/site.js
+```
+
+Dev-server, сборка, линтер и typecheck отсутствуют. Не указывайте `npm`,
+`make`, Docker или другие команды как поддерживаемые, пока они фактически не
+добавлены в репозиторий.
 
 ## Правила изменения
 
@@ -170,8 +209,9 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
   требований к событиям.
 - Прототип `/partners/map/` использует только локальную векторную карту и
   явно маркированные демонстрационные данные. Реальные статусы, цвета, адреса,
-  радиусы обслуживания и картографические сервисы требуют отдельного
-  production-решения.
+  индивидуальные зоны обслуживания, трассы и картографические сервисы требуют
+  отдельного production-решения. Карта не является юридически официальной или
+  навигационной.
 - Не считайте чекбоксы исторического implementation plan достоверным индикатором
   текущей готовности; сверяйте состояние с файлами и
   `docs/PROJECT_STATUS.md`.
@@ -194,8 +234,9 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
   адаптированная для FTNET; фактической общей реализацией прототипа является
   `prototype/assets/site.css`.
 - Общий shell не выделен в шаблон или include и намеренно дублируется в HTML.
-- Контент, мокапы панелей и плейсхолдеры находятся прямо в разметке; реальных
-  изображений, интерактивных карт и продуктового data layer нет.
+- Контент, мокапы панелей, локальная сгенерированная геометрия карты и
+  плейсхолдеры находятся в статических файлах; production-картографии, реальных
+  партнёрских данных, изображений и продуктового data layer нет.
 - Google Fonts — внешняя runtime-зависимость. Без сети используются fallback
   `sans-serif`/`monospace`.
 - Tilda указана как целевая платформа, но способ переноса, API-доступ и
@@ -203,7 +244,8 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
 
 ## Проверка изменений
 
-Автоматизированного набора проверок нет. Минимальный ручной порядок:
+Автоматизированные проверки ограничены моделью и структурой карты. Помимо них
+обязателен минимальный ручной порядок:
 
 1. Открыть `prototype/_preview.html`, затем все затронутые страницы.
 2. Проверить, что внутренние ссылки и подключения `site.css`/`site.js`
@@ -275,8 +317,8 @@ Package manager, framework, bundler, backend, API, CMS, ORM, база данны
 
 ## Требования к тестам и проверкам
 
-Автоматизированных тестов, линтера, сборки и typecheck сейчас нет. Нельзя
-сообщать, что эти проверки «прошли»: нужно писать, что они не определены.
+Автоматизированные Node-проверки определены только для модели и структуры карты.
+Линтер, сборка и typecheck не определены; нельзя сообщать, что они «прошли».
 
 Для любой правки исходного кода обязательны пропорциональные проверки:
 
